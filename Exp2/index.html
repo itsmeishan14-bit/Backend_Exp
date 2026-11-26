@@ -75,17 +75,17 @@
               <span id="form-mode-icon">📝</span>
               <span id="form-mode-title">Create Event Reservation</span>
             </h2>
-            <span id="form-mode-pill" style="font-size: 0.68rem; font-weight: 700; background: rgba(37, 99, 235, 0.2); color: #60a5fa; padding: 2px 8px; border-radius: 9999px; border: 1px solid rgba(37, 99, 235, 0.4);">New</span>
+            <span id="form-mode-pill" style="font-size: 0.68rem; font-weight: 700; background: #eef2ff; color: #4338ca; padding: 2px 8px; border-radius: 9999px; border: 1px solid #c7d2fe;">New</span>
           </div>
           <p class="card-subtitle" id="form-card-subtitle">Book your dining event or update existing reservations in Exp 2 bookings.json</p>
 
           <!-- ACTIVE EDIT MODE BANNER -->
-          <div id="active-edit-banner" style="display: none; background: rgba(245, 158, 11, 0.12); border: 1px solid rgba(245, 158, 11, 0.35); border-radius: 8px; padding: 0.6rem 0.75rem; margin-bottom: 0.85rem; font-size: 0.78rem;">
+          <div id="active-edit-banner" style="display: none; background: #fffbeb; border: 1px solid #fcd34d; border-radius: 8px; padding: 0.6rem 0.75rem; margin-bottom: 0.85rem; font-size: 0.78rem;">
             <div style="display: flex; justify-content: space-between; align-items: center;">
-              <span style="color: #fbbf24; font-weight: 600;">✏️ Update Mode: Editing <strong id="editing-req-id">REQ-XXXX</strong></span>
-              <button type="button" onclick="cancelEditMode()" style="background: rgba(255,255,255,0.08); border: 1px solid rgba(255,255,255,0.2); color: #cbd5e1; border-radius: 4px; padding: 3px 8px; font-size: 0.72rem; cursor: pointer;">✕ Cancel / New</button>
+              <span style="color: #b45309; font-weight: 600;">✏️ Update Mode: Editing <strong id="editing-req-id">REQ-XXXX</strong></span>
+              <button type="button" onclick="cancelEditMode()" style="background: #ffffff; border: 1px solid #cbd5e1; color: #334155; border-radius: 4px; padding: 3px 8px; font-size: 0.72rem; font-weight: 600; cursor: pointer;">✕ Cancel / New</button>
             </div>
-            <p style="margin: 0.25rem 0 0 0; color: #94a3b8; font-size: 0.72rem;">Changes will be saved directly into <code>Exp2/bookings.json</code> upon clicking Update.</p>
+            <p style="margin: 0.25rem 0 0 0; color: #475569; font-size: 0.72rem;">Changes will be saved directly into <code>Exp2/bookings.json</code> upon clicking Update.</p>
           </div>
 
           <div id="msg" class="msg-banner"></div>
@@ -177,7 +177,7 @@
               <div class="form-group">
                 <label class="form-label" for="hall-width">
                   <span>Hall Width</span>
-                  <span style="color: #60a5fa;">Meters</span>
+                  <span style="color: #2563eb;">Meters</span>
                 </label>
                 <div class="stepper-input-wrapper">
                   <button type="button" class="stepper-btn" onclick="stepInput('hall-width', -1)" title="Decrease Width">−</button>
@@ -189,7 +189,7 @@
               <div class="form-group">
                 <label class="form-label" for="hall-depth">
                   <span>Hall Length (Depth)</span>
-                  <span style="color: #f59e0b;">Meters</span>
+                  <span style="color: #b45309;">Meters</span>
                 </label>
                 <div class="stepper-input-wrapper">
                   <button type="button" class="stepper-btn" onclick="stepInput('hall-depth', -1)" title="Decrease Length">−</button>
@@ -203,7 +203,7 @@
               <div class="form-group">
                 <label class="form-label" for="table-count">
                   <span>Total Tables</span>
-                  <span style="color: #94a3b8;">Units</span>
+                  <span style="color: #475569;">Units</span>
                 </label>
                 <div class="stepper-input-wrapper">
                   <button type="button" class="stepper-btn" onclick="stepInput('table-count', -1)" title="Decrease Tables">−</button>
@@ -215,7 +215,7 @@
               <div class="form-group">
                 <label class="form-label" for="chairs-per-table">
                   <span>Chairs / Table</span>
-                  <span style="color: #34d399;">Seats</span>
+                  <span style="color: #047857;">Seats</span>
                 </label>
                 <div class="stepper-input-wrapper">
                   <button type="button" class="stepper-btn" id="btn-dec-chairs" onclick="stepInput('chairs-per-table', -1)" title="Decrease Chairs">−</button>
@@ -268,8 +268,8 @@
               <span>Recent Bookings (Exp 2 JSON)</span>
             </div>
             <div style="display: flex; gap: 0.4rem; align-items: center;">
-              <span id="exp2-count-badge" style="font-size: 0.68rem; color: #93c5fd; background: rgba(59, 130, 246, 0.15); padding: 2px 7px; border-radius: 10px; border: 1px solid rgba(59, 130, 246, 0.3);">0 saved</span>
-              <button type="button" onclick="handleOverallDeleteExp2()" style="background: rgba(239, 68, 68, 0.15); border: 1px solid rgba(239, 68, 68, 0.4); color: #fca5a5; border-radius: 6px; padding: 2px 8px; font-size: 0.68rem; font-weight: 600; cursor: pointer; transition: all 0.2s;" onmouseover="this.style.background='rgba(239, 68, 68, 0.3)'" onmouseout="this.style.background='rgba(239, 68, 68, 0.15)'" title="Permanently delete all reservations from Exp 2 bookings.json">
+              <span id="exp2-count-badge" style="font-size: 0.68rem; color: #1d4ed8; background: #eff6ff; padding: 2px 7px; border-radius: 10px; border: 1px solid #bfdbfe;">0 saved</span>
+              <button type="button" onclick="handleOverallDeleteExp2()" style="background: #fef2f2; border: 1px solid #fca5a5; color: #b91c1c; border-radius: 6px; padding: 2px 8px; font-size: 0.68rem; font-weight: 600; cursor: pointer; transition: all 0.2s;" onmouseover="this.style.background='#fee2e2'" onmouseout="this.style.background='#fef2f2'" title="Permanently delete all reservations from Exp 2 bookings.json">
                 🗑️ Overall Delete
               </button>
             </div>
