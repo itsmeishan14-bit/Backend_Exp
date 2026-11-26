@@ -1090,7 +1090,7 @@
           msg.innerHTML = `✅ <strong>Reservation Updated!</strong> Request ID: <code>${b.reqId}</code> for <strong>${b.name}</strong> was updated in <code>Exp2/bookings.json</code>.`;
 
           document.getElementById('active-booking-title').textContent = `🏛️ ${b.name}'s Floor Blueprint (${b.reqId})`;
-          document.getElementById('active-booking-subtitle').textContent = `Updated: ${b.day}, ${b.date} • Hall Area: ${b.hallWidth}m × ${b.hallLength}m`;
+          document.getElementById('active-booking-subtitle').textContent = `Updated: ${b.day}, ${b.date} • Hall Area: ${b.hallWidth * b.hallLength} m² (${b.hallWidth}m × ${b.hallLength}m)`;
 
           loadRecentBookings();
         } else {
@@ -1119,7 +1119,7 @@
 
           // Update canvas titles
           document.getElementById('active-booking-title').textContent = `🏛️ ${b.name}'s Floor Blueprint (${b.reqId})`;
-          document.getElementById('active-booking-subtitle').textContent = `Event Scheduled for ${b.day}, ${b.date} • Hall Area: ${b.hallWidth}m × ${b.hallLength}m`;
+          document.getElementById('active-booking-subtitle').textContent = `Event Scheduled for ${b.day}, ${b.date} • Hall Area: ${b.hallWidth * b.hallLength} m² (${b.hallWidth}m × ${b.hallLength}m)`;
 
           // Refresh recent bookings drawer
           loadRecentBookings();
@@ -1326,7 +1326,7 @@
 
       if (b.name && b.reqId) {
         document.getElementById('active-booking-title').textContent = `🏛️ ${b.name}'s Floor Blueprint (${b.reqId})`;
-        document.getElementById('active-booking-subtitle').textContent = `Event Scheduled for ${b.day || ''}, ${b.date || ''} • Hall Area: ${width}m × ${depth}m`;
+        document.getElementById('active-booking-subtitle').textContent = `Event Scheduled for ${b.day || ''}, ${b.date || ''} • Hall Area: ${width * depth} m² (${width}m × ${depth}m)`;
       }
     }
 
