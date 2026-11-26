@@ -1157,14 +1157,14 @@
       if (formPill) {
         formPill.textContent = 'Update Mode';
         formPill.style.background = 'rgba(245, 158, 11, 0.2)';
-        formPill.style.color = '#f59e0b';
+        formPill.style.color = '#b45309';
         formPill.style.borderColor = 'rgba(245, 158, 11, 0.4)';
       }
 
       const submitBtn = document.getElementById('btn-submit');
       const submitText = document.getElementById('btn-submit-text');
       if (submitText) submitText.textContent = `💾 Update Reservation (${b.reqId}) & Save`;
-      if (submitBtn) submitBtn.style.background = 'linear-gradient(135deg, #d97706, #f59e0b)';
+      if (submitBtn) submitBtn.style.background = 'linear-gradient(135deg, #b45309, #92400e)';
 
       const cardTitle = document.getElementById('form-card-title');
       if (cardTitle) cardTitle.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
@@ -1193,7 +1193,7 @@
       if (formPill) {
         formPill.textContent = 'New';
         formPill.style.background = 'rgba(37, 99, 235, 0.2)';
-        formPill.style.color = '#60a5fa';
+        formPill.style.color = '#1d4ed8';
         formPill.style.borderColor = 'rgba(37, 99, 235, 0.4)';
       }
 
@@ -1348,36 +1348,36 @@
         }
 
         if (bookings.length === 0) {
-          container.innerHTML = `<div style="font-size: 0.75rem; color: #64748b; padding: 0.5rem 0; text-align: center;">No reservations in Exp 2 bookings.json.</div>`;
+          container.innerHTML = `<div style="font-size: 0.75rem; color: #475569; padding: 0.5rem 0; text-align: center;">No reservations in Exp 2 bookings.json.</div>`;
           return;
         }
 
         container.innerHTML = bookings.slice(0, 15).map(b => `
-          <div class="recent-item ${state.activeReqId === b.reqId ? 'active' : ''}" style="display: flex; flex-direction: column; gap: 0.35rem; padding: 0.6rem 0.75rem; background: rgba(15, 23, 42, 0.6); border: 1px solid rgba(255,255,255,0.08); border-radius: 8px; margin-bottom: 0.5rem; transition: all 0.2s;">
+          <div class="recent-item ${state.activeReqId === b.reqId ? 'active' : ''}" style="display: flex; flex-direction: column; gap: 0.35rem; padding: 0.6rem 0.75rem; background: #f8fafc; border: 1px solid #cbd5e1; border-radius: 8px; margin-bottom: 0.5rem; transition: all 0.2s;">
             <div style="display: flex; justify-content: space-between; align-items: flex-start; cursor: pointer;" onclick="applyBookingFromList('${escapeHtml(b.reqId)}')" title="Click to preview on floor plan">
               <div>
-                <strong style="color: #f8fafc; font-size: 0.82rem;">${escapeHtml(b.name || 'Event Reservation')}</strong>
-                <div style="font-size: 0.7rem; color: #94a3b8; margin-top: 2px;">
+                <strong style="color: #0f172a; font-size: 0.82rem;">${escapeHtml(b.name || 'Event Reservation')}</strong>
+                <div style="font-size: 0.7rem; color: #475569; margin-top: 2px;">
                   <span>📞 ${escapeHtml(b.phone || 'N/A')}</span> • <span>📅 ${escapeHtml(b.date || 'Upcoming')} (${escapeHtml(b.day || '')})</span>
                 </div>
-                <div style="font-size: 0.68rem; color: #64748b; margin-top: 1px;">
+                <div style="font-size: 0.68rem; color: #475569; margin-top: 1px;">
                   <span>🪑 ${b.tables || 0} Tables • ${b.chairs || 0} Chairs/T • ${escapeHtml(b.hallDimension || '')}</span>
                 </div>
               </div>
-              <span class="recent-item-tag" style="background: rgba(37, 99, 235, 0.2); color: #60a5fa; border: 1px solid rgba(37, 99, 235, 0.4); font-size: 0.68rem; padding: 2px 6px; border-radius: 4px; font-weight: 600;">${escapeHtml(b.reqId)}</span>
+              <span class="recent-item-tag" style="background: #eff6ff; color: #1d4ed8; border: 1px solid #93c5fd; font-size: 0.68rem; padding: 2px 6px; border-radius: 4px; font-weight: 600;">${escapeHtml(b.reqId)}</span>
             </div>
-            <div style="display: flex; gap: 0.4rem; justify-content: flex-end; border-top: 1px solid rgba(255,255,255,0.05); padding-top: 0.35rem; margin-top: 0.2rem;">
-              <button type="button" onclick="startEditBooking('${escapeHtml(b.reqId)}', event)" style="background: rgba(245, 158, 11, 0.15); border: 1px solid rgba(245, 158, 11, 0.35); color: #fbbf24; border-radius: 4px; padding: 2px 8px; font-size: 0.68rem; font-weight: 600; cursor: pointer;" title="Load into form to update reservation">
+            <div style="display: flex; gap: 0.4rem; justify-content: flex-end; border-top: 1px solid #e2e8f0; padding-top: 0.35rem; margin-top: 0.2rem;">
+              <button type="button" onclick="startEditBooking('${escapeHtml(b.reqId)}', event)" style="background: #fffbeb; border: 1px solid #f59e0b; color: #b45309; border-radius: 4px; padding: 2px 8px; font-size: 0.68rem; font-weight: 600; cursor: pointer;" title="Load into form to update reservation">
                 ✏️ Edit / Update
               </button>
-              <button type="button" onclick="deleteSingleBooking('${escapeHtml(b.reqId)}', event)" style="background: rgba(239, 68, 68, 0.15); border: 1px solid rgba(239, 68, 68, 0.35); color: #fca5a5; border-radius: 4px; padding: 2px 8px; font-size: 0.68rem; font-weight: 600; cursor: pointer;" title="Delete this reservation">
+              <button type="button" onclick="deleteSingleBooking('${escapeHtml(b.reqId)}', event)" style="background: #fef2f2; border: 1px solid #fca5a5; color: #b91c1c; border-radius: 4px; padding: 2px 8px; font-size: 0.68rem; font-weight: 600; cursor: pointer;" title="Delete this reservation">
                 🗑️ Delete
               </button>
             </div>
           </div>
         `).join('');
       } catch (err) {
-        container.innerHTML = `<div style="font-size: 0.75rem; color: #64748b; padding: 0.5rem 0;">Server running offline or no bookings list available.</div>`;
+        container.innerHTML = `<div style="font-size: 0.75rem; color: #475569; padding: 0.5rem 0;">Server running offline or no bookings list available.</div>`;
       }
     }
 
@@ -1437,7 +1437,7 @@
       } catch (err) {
         if (statusBadge) {
           statusBadge.style.borderColor = 'rgba(245, 158, 11, 0.4)';
-          statusBadge.style.color = '#fbbf24';
+          statusBadge.style.color = '#b45309';
           const dot = statusBadge.querySelector('.server-dot');
           if (dot) dot.style.background = '#f59e0b';
         }
