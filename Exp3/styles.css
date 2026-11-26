@@ -2390,8 +2390,8 @@ tr:hover td { background: #f8fafc !important; }
   display: flex;
   align-items: center;
   gap: 0.5rem;
-  background: rgba(15, 23, 42, 0.6);
-  border: 1px solid rgba(255, 255, 255, 0.08);
+  background: #f8fafc;
+  border: 1px solid #cbd5e1;
   border-radius: var(--radius-sm);
   padding: 0.35rem 0.6rem;
 }
@@ -2399,7 +2399,7 @@ tr:hover td { background: #f8fafc !important; }
 .dynamic-field-item .dynamic-label {
   font-size: 0.74rem;
   font-weight: 600;
-  color: #c7d2fe;
+  color: #334155;
   min-width: 90px;
   overflow: hidden;
   text-overflow: ellipsis;
@@ -2408,11 +2408,11 @@ tr:hover td { background: #f8fafc !important; }
 
 .dynamic-field-item .dynamic-input {
   flex: 1;
-  background: rgba(0, 0, 0, 0.3);
-  border: 1px solid rgba(255, 255, 255, 0.12);
+  background: #ffffff;
+  border: 1px solid #cbd5e1;
   border-radius: 4px;
   padding: 0.3rem 0.5rem;
-  color: #f8fafc;
+  color: #0f172a;
   font-size: 0.75rem;
   font-family: inherit;
 }
@@ -2426,7 +2426,7 @@ tr:hover td { background: #f8fafc !important; }
 .dynamic-field-item .btn-remove-dynamic {
   background: transparent;
   border: none;
-  color: #f87171;
+  color: #dc2626;
   cursor: pointer;
   padding: 0.2rem 0.35rem;
   font-size: 0.8rem;
@@ -2435,15 +2435,15 @@ tr:hover td { background: #f8fafc !important; }
 }
 
 .dynamic-field-item .btn-remove-dynamic:hover {
-  background: rgba(239, 68, 68, 0.2);
-  color: #ef4444;
+  background: #fef2f2;
+  color: #991b1b;
 }
 
 /* CREATED IN EXP 3 BADGE */
 .reg-created-badge {
-  background: rgba(16, 185, 129, 0.2);
-  border: 1px solid rgba(16, 185, 129, 0.45);
-  color: #6ee7b7;
+  background: #ecfdf5;
+  border: 1px solid #6ee7b7;
+  color: #047857;
   padding: 2px 7px;
   border-radius: 4px;
   font-size: 0.66rem;
