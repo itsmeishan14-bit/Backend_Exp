@@ -87,8 +87,8 @@
             <div class="selector-header">
               <span class="selector-icon">📂</span>
               <div>
-                <strong style="color: #60a5fa; font-size: 0.85rem;">Select Exp 2 Reservation to Alter:</strong>
-                <p style="margin: 0; font-size: 0.72rem; color: #94a3b8;">
+                <strong style="color: #1d4ed8; font-size: 0.85rem;">Select Exp 2 Reservation to Alter:</strong>
+                <p style="margin: 0; font-size: 0.72rem; color: #475569;">
                   Source: <code>Exp2/bookings.json</code> (Untouched) • Storage: <code>Exp3/bookings.json</code>
                 </p>
               </div>
@@ -100,7 +100,7 @@
               <button type="button" class="btn-refresh-exp2" onclick="loadExp2Options()" title="Reload from Exp 2 JSON">
                 🔄 Reload
               </button>
-              <a href="/bookings.json" target="_blank" class="btn-refresh-exp2" style="text-decoration: none; display: inline-flex; align-items: center; gap: 4px; color: #38bdf8;" title="View Exp 3 bookings.json file in new tab">
+              <a href="/bookings.json" target="_blank" class="btn-refresh-exp2" style="text-decoration: none; display: inline-flex; align-items: center; gap: 4px; color: #1d4ed8;" title="View Exp 3 bookings.json file in new tab">
                 📄 Exp 3 JSON
               </a>
             </div>
@@ -121,7 +121,7 @@
               </div>
               <span id="alter-status-pill" class="reg-altered-badge">⚡ Status: Altered</span>
             </div>
-            <p style="font-size: 0.72rem; color: #cbd5e1; margin-bottom: 0.4rem;">
+            <p style="font-size: 0.72rem; color: #475569; margin-bottom: 0.4rem;">
               Altering registration from <code>Exp2/bookings.json</code>. Changes are saved to <code>Exp3/bookings.json</code> (Exp 2 remains untouched):
             </p>
             <div class="changes-tracker-grid">
@@ -230,7 +230,7 @@
               <div class="form-group">
                 <label class="form-label" for="hall-width">
                   <span>Hall Width</span>
-                  <span style="color: #60a5fa;">Meters</span>
+                  <span style="color: #2563eb;">Meters</span>
                 </label>
                 <div class="stepper-input-wrapper">
                   <button type="button" class="stepper-btn" onclick="stepInput('hall-width', -1)"
@@ -245,7 +245,7 @@
               <div class="form-group">
                 <label class="form-label" for="hall-depth">
                   <span>Hall Length (Depth)</span>
-                  <span style="color: #f59e0b;">Meters</span>
+                  <span style="color: #b45309;">Meters</span>
                 </label>
                 <div class="stepper-input-wrapper">
                   <button type="button" class="stepper-btn" onclick="stepInput('hall-depth', -1)"
@@ -263,7 +263,7 @@
               <div class="form-group">
                 <label class="form-label" for="table-count">
                   <span>Total Tables</span>
-                  <span style="color: #94a3b8;">Units</span>
+                  <span style="color: #475569;">Units</span>
                 </label>
                 <div class="stepper-input-wrapper">
                   <button type="button" class="stepper-btn" onclick="stepInput('table-count', -1)"
@@ -278,7 +278,7 @@
               <div class="form-group">
                 <label class="form-label" for="chairs-per-table">
                   <span>Chairs / Table</span>
-                  <span style="color: #34d399;">Seats</span>
+                  <span style="color: #047857;">Seats</span>
                 </label>
                 <div class="stepper-input-wrapper">
                   <button type="button" class="stepper-btn" id="btn-dec-chairs"
@@ -326,10 +326,10 @@
             <!-- DYNAMIC / CUSTOM PROPERTIES SECTION -->
             <div class="dynamic-fields-section" style="margin-top: 1.1rem; border-top: 1px dashed var(--border-color); padding-top: 0.85rem;">
               <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 0.5rem;">
-                <span style="font-size: 0.78rem; font-weight: 700; color: #a5b4fc; display: flex; align-items: center; gap: 0.35rem;">
+                <span style="font-size: 0.78rem; font-weight: 700; color: #4338ca; display: flex; align-items: center; gap: 0.35rem;">
                   <span>🏷️</span> Dynamic / Custom Properties
                 </span>
-                <span id="custom-props-count" style="font-size: 0.7rem; color: #94a3b8;">0 custom fields</span>
+                <span id="custom-props-count" style="font-size: 0.7rem; color: #475569; font-weight: 600;">0 custom fields</span>
               </div>
               <div id="dynamicFieldsContainer" style="display: flex; flex-direction: column; gap: 0.45rem;">
                 <!-- Dynamically rendered custom properties appear here -->
@@ -337,7 +337,7 @@
               <div style="margin-top: 0.6rem; display: flex; gap: 0.4rem;">
                 <input type="text" id="new-prop-name" placeholder="Property (e.g. Catering, Address, Decoration)" class="form-input" style="font-size: 0.75rem; padding: 0.35rem 0.55rem; flex: 1.2;" />
                 <input type="text" id="new-prop-val" placeholder="Value (e.g. VIP Buffet)" class="form-input" style="font-size: 0.75rem; padding: 0.35rem 0.55rem; flex: 1;" />
-                <button type="button" class="btn-action btn-secondary" onclick="addCustomPropertyInline()" style="font-size: 0.75rem; padding: 0.35rem 0.65rem; border-color: rgba(99, 102, 241, 0.4); color: #c7d2fe;">+ Add Field</button>
+                <button type="button" class="btn-action btn-secondary" onclick="addCustomPropertyInline()" style="font-size: 0.75rem; padding: 0.35rem 0.65rem; border-color: #c7d2fe; color: #4338ca; background: #eef2ff;">+ Add Field</button>
               </div>
             </div>
 
@@ -349,12 +349,12 @@
               </button>
               <div id="alter-extra-buttons-row" style="display: flex; gap: 0.5rem;">
                 <button type="button" class="btn-action btn-secondary"
-                  style="flex: 1; border-color: rgba(139, 92, 246, 0.4); color: #c4b5fd;"
+                  style="flex: 1; border-color: #ddd6fe; color: #6d28d9; background: #f5f3ff;"
                   onclick="openAlterModalForCurrent()">
                   <span>⚡ 5-Point Alter Studio</span>
                 </button>
                 <button type="button" class="btn-action btn-secondary"
-                  style="flex: 1; border-color: rgba(239, 68, 68, 0.4); color: #fca5a5;"
+                  style="flex: 1; border-color: #fca5a5; color: #b91c1c; background: #fef2f2;"
                   onclick="deleteCurrentRegistration()">
                   <span>🗑️ Delete / Revert Record</span>
                 </button>
@@ -370,9 +370,9 @@
               <span>⚡</span>
               <span>Alter Schema (Add / Drop Columns)</span>
             </div>
-            <span class="reg-id-badge" style="background: rgba(139, 92, 246, 0.2); color: #c4b5fd;">Exp 3 JSON</span>
+            <span class="reg-id-badge" style="background: #f5f3ff; color: #6d28d9; border-color: #ddd6fe;">Exp 3 JSON</span>
           </div>
-          <p style="font-size: 0.72rem; color: #94a3b8; margin: 0.3rem 0 0.75rem 0;">
+          <p style="font-size: 0.72rem; color: #475569; margin: 0.3rem 0 0.75rem 0;">
             Add or delete custom properties dynamically across all reservations or a single reservation. Changes are saved in <code>Exp3/altered_bookings.json</code>.
           </p>
           <form id="alterSchemaForm" onsubmit="handleAlterSchemaSubmit(event)">
@@ -411,10 +411,10 @@
               <span>⚡</span>
               <span>Reservations Registry (Exp 2 Baseline + Exp 3)</span>
             </div>
-            <span id="reg-count-badge" class="reg-id-badge" style="font-size: 0.68rem; background: rgba(245, 158, 11, 0.2); color: #fcd34d;">0 Bookings</span>
+            <span id="reg-count-badge" class="reg-id-badge" style="font-size: 0.68rem; background: #fffbeb; color: #b45309; border-color: #fde68a;">0 Bookings</span>
           </div>
 
-          <div style="background: rgba(245, 158, 11, 0.08); border: 1px solid rgba(245, 158, 11, 0.25); border-radius: 6px; padding: 0.5rem 0.65rem; font-size: 0.72rem; color: #fde68a; margin-bottom: 0.75rem;">
+          <div style="background: #fffbeb; border: 1px solid #fde68a; border-radius: 6px; padding: 0.5rem 0.65rem; font-size: 0.72rem; color: #92400e; margin-bottom: 0.75rem;">
             📌 <strong>Storage Flow:</strong> Exp 2 records are read-only baseline. Alterations & new reservations are saved into <code>Exp3/bookings.json</code>. Dynamic fields are saved in <code>Exp3/altered_bookings.json</code>.
           </div>
 
