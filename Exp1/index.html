@@ -49,7 +49,7 @@
           </div>
           <div class="quick-stat">
             <span class="stat-dot area"></span>
-            <span>Dimensions: <strong id="header-dim">20m × 24m</strong></span>
+            <span>Dimensions: <strong id="header-dim">18m × 20m</strong></span>
           </div>
         </div>
       </div>
@@ -95,7 +95,7 @@
               </label>
               <div class="stepper-input-wrapper">
                 <button type="button" class="stepper-btn" onclick="stepInput('hall-width', -1)" title="Decrease Width">−</button>
-                <input id="hall-width" type="number" min="8" max="60" value="20" class="modern-input" oninput="handleDimensionChange()" onchange="handleDimensionChange()" />
+                <input id="hall-width" type="number" min="8" max="60" value="18" class="modern-input" oninput="handleDimensionChange()" onchange="handleDimensionChange()" />
                 <button type="button" class="stepper-btn" onclick="stepInput('hall-width', 1)" title="Increase Width">+</button>
               </div>
             </div>
@@ -107,7 +107,7 @@
               </label>
               <div class="stepper-input-wrapper">
                 <button type="button" class="stepper-btn" onclick="stepInput('hall-depth', -1)" title="Decrease Depth">−</button>
-                <input id="hall-depth" type="number" min="8" max="60" value="24" class="modern-input" oninput="handleDimensionChange()" onchange="handleDimensionChange()" />
+                <input id="hall-depth" type="number" min="8" max="60" value="20" class="modern-input" oninput="handleDimensionChange()" onchange="handleDimensionChange()" />
                 <button type="button" class="stepper-btn" onclick="stepInput('hall-depth', 1)" title="Increase Depth">+</button>
               </div>
             </div>
@@ -230,11 +230,11 @@
                 <span class="metric-label">Tables</span>
               </div>
               <div class="metric-badge">
-                <span class="metric-value highlight-amber" id="stat-hall-area">480 m²</span>
+                <span class="metric-value highlight-amber" id="stat-hall-area">360 m²</span>
                 <span class="metric-label">Floor Area</span>
               </div>
               <div class="metric-badge">
-                <span class="metric-value" id="stat-density">0.05</span>
+                <span class="metric-value" id="stat-density">0.07</span>
                 <span class="metric-label">Seats / m²</span>
               </div>
             </div>
@@ -248,15 +248,15 @@
             <!-- Top Width Ruler -->
             <div class="ruler-top" id="ruler-top">
               <span>0 m</span>
-              <strong id="ruler-width-label">Width: 20.0 m</strong>
-              <span id="ruler-top-max">20 m</span>
+              <strong id="ruler-width-label">Width: 18.0 m</strong>
+              <span id="ruler-top-max">18 m</span>
             </div>
 
             <!-- Left Depth Ruler -->
             <div class="ruler-left" id="ruler-left">
               <span class="ruler-mark">0 m</span>
-              <div class="ruler-vertical-text" id="ruler-depth-label">Depth: 24.0 m</div>
-              <span class="ruler-mark" id="ruler-left-max">24 m</span>
+              <div class="ruler-vertical-text" id="ruler-depth-label">Depth: 20.0 m</div>
+              <span class="ruler-mark" id="ruler-left-max">20 m</span>
             </div>
 
             <!-- FLOOR PLAN VIEWPORT -->
@@ -285,7 +285,7 @@
               <span class="instruction-tag">Click Badge = Available / Occupied / Reserved</span>
             </div>
             <div id="live-dimensions-summary" style="font-weight: 600; color: #94a3b8;">
-              Proportions: 20m Width × 24m Depth (Ratio 1:1.20)
+              Proportions: 18m Width × 20m Depth (Ratio 1:1.11)
             </div>
           </div>
         </div>
@@ -297,8 +297,8 @@
   <script>
     // State management
     const state = {
-      width: 20,
-      depth: 24,
+      width: 18,
+      depth: 20,
       tableCount: 6,
       chairsPerTable: 4,
       shapeFilter: 'mixed',
@@ -329,8 +329,8 @@
       const widthInput = document.getElementById('hall-width');
       const depthInput = document.getElementById('hall-depth');
       
-      let width = Math.max(8, parseInt(widthInput.value) || 20);
-      let depth = Math.max(8, parseInt(depthInput.value) || 24);
+      let width = Math.max(8, parseInt(widthInput.value) || 18);
+      let depth = Math.max(8, parseInt(depthInput.value) || 20);
 
       state.width = width;
       state.depth = depth;
@@ -485,17 +485,15 @@
       document.querySelectorAll('.floor-tab-btn').forEach(b => b.classList.remove('active'));
       if (btn) btn.classList.add('active');
 
-      const floorLabel = document.getElementById('header-floor-name');
-      if (floorLabel) {
-        floorLabel.textContent = floorNum === 1 ? 'Floor 1: Cozy Dining' : 'Floor 2: Grand Banquet';
-      }
+      const presetButtons = document.querySelectorAll('.preset-btn');
+      const targetPresetBtn = presetButtons[floorNum === 1 ? 0 : 1] || null;
 
       if (floorNum === 1) {
         // Floor 1: couples and small groups (2 - 4 seats)
-        applyPreset(18, 20, 6, 4, null, 'Floor 1');
+        applyPreset(18, 20, 6, 4, targetPresetBtn, 'Floor 1 (Cozy)');
       } else {
         // Floor 2: parties and large celebrations (6 - 8 seats)
-        applyPreset(24, 30, 8, 8, null, 'Floor 2');
+        applyPreset(24, 30, 8, 8, targetPresetBtn, 'Floor 2 (Grand Banquet)');
       }
     }
 
