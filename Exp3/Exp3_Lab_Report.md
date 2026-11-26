@@ -5,7 +5,7 @@
 
 ### Student & Course Metadata
 - **Student Name:** Manush Dip Budhathoki
-- **University Seat Number (USN):** 24BTRCN097
+- **University Seat Number (USN):** 24BTRCN065
 - **Course:** Backend Programming
 - **Department:** Computer Science & Engineering
 - **Assignment:** Experiment 3 - Multi-Tier JSON CRUD & Dynamic Schema Alteration

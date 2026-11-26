@@ -3,7 +3,7 @@
 A progressive collection of Backend Programming laboratory experiments building a complete **Dining Hall Reservation & Customer Management System** from static HTML/CSS/JS through Node.js HTTP APIs, Express.js CRUD with dynamic schema alteration, and React State/Props integration.
 
 **Author:** Ishan Timalsina  
-**USN:** `24BTRCN097`  
+**USN:** `24BTRCN065`  
 
 ---
 
