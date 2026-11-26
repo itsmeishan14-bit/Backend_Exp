@@ -1,0 +1,13 @@
+{
+  "name": "dining-hall-reservation-system",
+  "version": "1.0.0",
+  "description": "Dining Hall Reservation System with floor planning",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js",
+    "dev": "node server.js"
+  },
+  "keywords": ["dining", "hall", "reservation"],
+  "author": "",
+  "license": "ISC"
+}

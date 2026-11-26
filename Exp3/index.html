@@ -1,0 +1,2419 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Dining Hall Reservation Studio - Exp 3 (Express.js CRUD & Alterations)</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap"
+    rel="stylesheet" />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+
+<body>
+  <div class="app-wrapper">
+    <!-- TOP NAVIGATION & STATUS HEADER -->
+    <header class="app-header">
+      <div class="header-content">
+        <div class="brand-wrapper">
+          <div class="brand-icon">🍽️</div>
+          <div>
+            <h1 class="app-title">
+              Dining Hall Studio
+              <span class="system-badge"
+                style="background: linear-gradient(135deg, #f59e0b, #d97706); color: white;">Exp 3 • Alteration Studio</span>
+            </h1>
+            <p class="app-subtitle">Uses Exp 2 JSON Baseline (Read-Only) • Modifications Saved & Displayed in Exp 3 bookings.json</p>
+          </div>
+        </div>
+
+        <!-- FLOOR SELECTOR TABS -->
+        <div class="floor-selector-bar">
+          <button class="floor-tab-btn active" id="tab-floor-1" onclick="switchFloor(1, this)">
+            <span class="floor-pill">1F</span>
+            <span>Floor 1: Cozy Dining</span>
+          </button>
+          <button class="floor-tab-btn" id="tab-floor-2" onclick="switchFloor(2, this)">
+            <span class="floor-pill">2F</span>
+            <span>Floor 2: Banquet & Parties</span>
+          </button>
+        </div>
+
+        <!-- HEADER STATS & SERVER STATUS -->
+        <div class="header-right-group">
+          <div class="server-badge" id="server-status-badge">
+            <span class="server-dot"></span>
+            <span id="server-status-text">Connecting Express...</span>
+          </div>
+
+          <div class="header-stats-bar">
+            <div class="quick-stat">
+              <span class="stat-dot online"></span>
+              <span>Active: <strong id="header-floor-name">Floor 1 (Cozy)</strong></span>
+            </div>
+            <div class="quick-stat">
+              <span class="stat-dot chairs"></span>
+              <span>Seats: <strong id="header-seats">24</strong></span>
+            </div>
+            <div class="quick-stat">
+              <span class="stat-dot area"></span>
+              <span>Dim: <strong id="header-dim">18m × 20m</strong></span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </header>
+
+    <!-- MAIN INTERFACE -->
+    <main class="main-content">
+      <!-- SIDEBAR CONTROLS & RESERVATION FORM -->
+      <aside class="config-sidebar">
+        <!-- CRUD & ALTERATION MAIN CARD -->
+        <div class="config-card">
+          <!-- CRUD MODE SWITCHER (ALTER VS CREATE) -->
+          <div class="crud-mode-tabs" style="margin-bottom: 1rem;">
+            <button type="button" class="crud-tab-btn active alter-mode" id="tab-alter-mode" onclick="switchCrudMode('alter')">
+              <span>✏️ Alter Existing Reservation</span>
+            </button>
+            <button type="button" class="crud-tab-btn" id="tab-create-mode" onclick="switchCrudMode('create')">
+              <span>➕ Create New Reservation (Exp 3)</span>
+            </button>
+          </div>
+
+          <!-- EXP 2 RESERVATION SELECTOR BAR -->
+          <div class="exp2-selector-card" id="exp2-selector-container">
+            <div class="selector-header">
+              <span class="selector-icon">📂</span>
+              <div>
+                <strong style="color: #60a5fa; font-size: 0.85rem;">Select Exp 2 Reservation to Alter:</strong>
+                <p style="margin: 0; font-size: 0.72rem; color: #94a3b8;">
+                  Source: <code>Exp2/bookings.json</code> (Untouched) • Storage: <code>Exp3/bookings.json</code>
+                </p>
+              </div>
+            </div>
+            <div class="selector-controls">
+              <select id="select-exp2-booking" class="form-select" onchange="onExp2BookingSelected(this.value)">
+                <option value="">Loading Exp 2 bookings...</option>
+              </select>
+              <button type="button" class="btn-refresh-exp2" onclick="loadExp2Options()" title="Reload from Exp 2 JSON">
+                🔄 Reload
+              </button>
+              <a href="/bookings.json" target="_blank" class="btn-refresh-exp2" style="text-decoration: none; display: inline-flex; align-items: center; gap: 4px; color: #38bdf8;" title="View Exp 3 bookings.json file in new tab">
+                📄 Exp 3 JSON
+              </a>
+            </div>
+          </div>
+
+          <h2 class="card-title" id="form-card-title">
+            <span>✏️</span>
+            <span>Alter Reservation Studio</span>
+          </h2>
+          <p class="card-subtitle" id="form-card-subtitle">Select an Exp 2 reservation to alter. Alterations will be saved into Exp 3 bookings.json without modifying Exp 2.</p>
+
+          <!-- ACTIVE ALTERATION BANNER -->
+          <div id="active-alter-banner" class="alteration-banner" style="display: block;">
+            <div class="alteration-banner-header">
+              <div class="alteration-banner-title">
+                <span>⚡</span>
+                <span id="alter-target-label">Modifying Registration: REQ-1001</span>
+              </div>
+              <span id="alter-status-pill" class="reg-altered-badge">⚡ Status: Altered</span>
+            </div>
+            <p style="font-size: 0.72rem; color: #cbd5e1; margin-bottom: 0.4rem;">
+              Altering registration from <code>Exp2/bookings.json</code>. Changes are saved to <code>Exp3/bookings.json</code> (Exp 2 remains untouched):
+            </p>
+            <div class="changes-tracker-grid">
+              <div class="change-chip highlight" id="chip-phone"><span class="chip-num">1</span> 📞 Phone (Number)</div>
+              <div class="change-chip highlight" id="chip-name"><span class="chip-num">2</span> 👤 Name</div>
+              <div class="change-chip highlight" id="chip-schedule"><span class="chip-num">3</span> 📅 Date & Day</div>
+              <div class="change-chip highlight" id="chip-dim"><span class="chip-num">4</span> 📐 Dimensions</div>
+              <div class="change-chip highlight" id="chip-seating"><span class="chip-num">5</span> 🪑 Seating Plan</div>
+            </div>
+          </div>
+
+          <div id="msg" class="msg-banner"></div>
+
+          <form id="book-form" onsubmit="handleFormSubmit(event)">
+            <div class="section-label">1 & 2. Customer Contact & Identity Details</div>
+
+            <!-- INFORMATIVE NOTICE CALLOUT -->
+            <div class="info-callout">
+              <div class="info-callout-header">
+                <span class="info-callout-icon">📋</span>
+                <strong>Exp 3 Requirements: Update, Delete & Alter</strong>
+              </div>
+              <ul class="info-callout-list">
+                <li><strong>Change 1 (Phone):</strong> Modify customer's 10-digit contact number.</li>
+                <li><strong>Change 2 (Name):</strong> Modify guest / customer name.</li>
+                <li><strong>Changes 3, 4, 5:</strong> Alter Schedule, Hall Dimensions, and Seating Capacity.</li>
+              </ul>
+            </div>
+
+            <div class="form-grid-2">
+              <div class="form-group">
+                <label for="name" class="form-label">
+                  <span>Full Name *</span>
+                  <span class="field-hint">Min 2 chars</span>
+                </label>
+                <input id="name" name="name" type="text" placeholder="e.g. Ishan Timalsina" minlength="2" required
+                  class="form-input" oninput="validateNameInput()" />
+                <span class="field-feedback" id="name-feedback"></span>
+              </div>
+              <div class="form-group">
+                <label for="phone" class="form-label">
+                  <span>Phone Number *</span>
+                  <span class="field-hint">10 digits</span>
+                </label>
+                <input id="phone" name="phone" type="tel" placeholder="e.g. 9876543210" maxlength="10"
+                  inputmode="numeric" required class="form-input" oninput="validatePhoneInput()"
+                  onblur="validatePhoneInput()" />
+                <span class="field-feedback" id="phone-feedback"></span>
+              </div>
+            </div>
+
+            <div class="section-label">3. Event Schedule (Date & Day of Week)</div>
+            <div class="form-grid-2">
+              <div class="form-group">
+                <label for="date" class="form-label">
+                  <span>Select Event Date *</span>
+                  <span class="field-hint">Today or future</span>
+                </label>
+                <input id="date" name="date" type="date" required class="form-input"
+                  onchange="validateDateInput(this.value); autoUpdateDayOfWeek(this.value)"
+                  oninput="validateDateInput(this.value)" />
+                <span class="field-feedback" id="date-feedback"></span>
+              </div>
+              <div class="form-group">
+                <label for="day" class="form-label">
+                  <span>Day of Week *</span>
+                  <span class="field-hint">Auto-synced</span>
+                </label>
+                <select id="day" name="day" required class="form-select">
+                  <option value="Monday">Monday</option>
+                  <option value="Tuesday">Tuesday</option>
+                  <option value="Wednesday">Wednesday</option>
+                  <option value="Thursday">Thursday</option>
+                  <option value="Friday">Friday</option>
+                  <option value="Saturday">Saturday</option>
+                  <option value="Sunday">Sunday</option>
+                </select>
+                <span class="field-feedback" id="day-feedback"></span>
+              </div>
+            </div>
+
+            <div class="section-label">Quick Hall Presets (Exp 3 Lab Spec)</div>
+            <div class="preset-pills">
+              <button type="button" class="preset-btn active"
+                onclick="applyPreset(18, 20, 6, 4, this, 'Floor 1 (Cozy)')">
+                <strong>Floor 1: Cozy Bistro</strong>
+                <span>18m × 20m • 2-4 Seats</span>
+              </button>
+              <button type="button" class="preset-btn"
+                onclick="applyPreset(24, 30, 8, 8, this, 'Floor 2 (Grand Banquet)')">
+                <strong>Floor 2: Grand Gala</strong>
+                <span>24m × 30m • 6-8 Seats</span>
+              </button>
+              <button type="button" class="preset-btn" onclick="applyPreset(20, 24, 6, 6, this, 'Standard Hall')">
+                <strong>Standard Dining Hall</strong>
+                <span>20m × 24m • 480 m²</span>
+              </button>
+              <button type="button" class="preset-btn" onclick="applyPreset(16, 16, 4, 4, this, 'Intimate Cafe')">
+                <strong>Intimate Cafe</strong>
+                <span>16m × 16m • 256 m²</span>
+              </button>
+            </div>
+
+            <div class="section-label">4. Space Dimensions (Hall Width & Length)</div>
+            <div class="form-grid-2">
+              <div class="form-group">
+                <label class="form-label" for="hall-width">
+                  <span>Hall Width</span>
+                  <span style="color: #60a5fa;">Meters</span>
+                </label>
+                <div class="stepper-input-wrapper">
+                  <button type="button" class="stepper-btn" onclick="stepInput('hall-width', -1)"
+                    title="Decrease Width">−</button>
+                  <input id="hall-width" name="hallWidth" type="number" min="8" max="60" value="18" class="modern-input"
+                    oninput="handleDimensionChange()" onchange="handleDimensionChange()" />
+                  <button type="button" class="stepper-btn" onclick="stepInput('hall-width', 1)"
+                    title="Increase Width">+</button>
+                </div>
+              </div>
+
+              <div class="form-group">
+                <label class="form-label" for="hall-depth">
+                  <span>Hall Length (Depth)</span>
+                  <span style="color: #f59e0b;">Meters</span>
+                </label>
+                <div class="stepper-input-wrapper">
+                  <button type="button" class="stepper-btn" onclick="stepInput('hall-depth', -1)"
+                    title="Decrease Length">−</button>
+                  <input id="hall-depth" name="hallLength" type="number" min="8" max="60" value="20"
+                    class="modern-input" oninput="handleDimensionChange()" onchange="handleDimensionChange()" />
+                  <button type="button" class="stepper-btn" onclick="stepInput('hall-depth', 1)"
+                    title="Increase Length">+</button>
+                </div>
+              </div>
+            </div>
+
+            <div class="section-label">5. Seating Capacity & Table Geometry</div>
+            <div class="form-grid-2">
+              <div class="form-group">
+                <label class="form-label" for="table-count">
+                  <span>Total Tables</span>
+                  <span style="color: #94a3b8;">Units</span>
+                </label>
+                <div class="stepper-input-wrapper">
+                  <button type="button" class="stepper-btn" onclick="stepInput('table-count', -1)"
+                    title="Decrease Tables">−</button>
+                  <input id="table-count" name="tables" type="number" min="1" max="30" value="6" class="modern-input"
+                    oninput="handleTableCountChange(this.value)" onchange="handleTableCountChange(this.value)" />
+                  <button type="button" class="stepper-btn" onclick="stepInput('table-count', 1)"
+                    title="Increase Tables">+</button>
+                </div>
+              </div>
+
+              <div class="form-group">
+                <label class="form-label" for="chairs-per-table">
+                  <span>Chairs / Table</span>
+                  <span style="color: #34d399;">Seats</span>
+                </label>
+                <div class="stepper-input-wrapper">
+                  <button type="button" class="stepper-btn" id="btn-dec-chairs"
+                    onclick="stepInput('chairs-per-table', -1)" title="Decrease Chairs">−</button>
+                  <input id="chairs-per-table" name="chairs" type="number" min="1" max="14" value="4"
+                    class="modern-input" oninput="handleChairsChange(this.value)"
+                    onchange="handleChairsChange(this.value)" />
+                  <button type="button" class="stepper-btn" id="btn-inc-chairs"
+                    onclick="stepInput('chairs-per-table', 1)" title="Increase Chairs">+</button>
+                </div>
+              </div>
+            </div>
+
+            <div class="section-label">Table Geometry Style</div>
+            <div class="shape-selector-group">
+              <button type="button" class="shape-btn active" onclick="setShapeFilter('mixed', this)"
+                title="Mixed Assortment">
+                <div class="shape-mini-icon mixed"></div>
+                <span>Mixed</span>
+              </button>
+              <button type="button" class="shape-btn" onclick="setShapeFilter('rectangle', this)"
+                title="Banquet Rectangles">
+                <div class="shape-mini-icon rectangle"></div>
+                <span>Rectangles</span>
+              </button>
+              <button type="button" class="shape-btn" onclick="setShapeFilter('round', this)" title="Round Gala Tables">
+                <div class="shape-mini-icon round"></div>
+                <span>Rounds</span>
+              </button>
+              <button type="button" class="shape-btn" onclick="setShapeFilter('square', this)" title="Square Booths">
+                <div class="shape-mini-icon square"></div>
+                <span>Squares</span>
+              </button>
+            </div>
+
+            <div class="action-buttons-group">
+              <button type="button" class="btn-action btn-secondary" onclick="regenerateLayout()">
+                <span>✨ Rebalance Layout</span>
+              </button>
+              <button type="button" class="btn-action btn-secondary" onclick="resetAllAvailable()">
+                <span>🔄 Reset Statuses</span>
+              </button>
+            </div>
+
+            <!-- DYNAMIC / CUSTOM PROPERTIES SECTION -->
+            <div class="dynamic-fields-section" style="margin-top: 1.1rem; border-top: 1px dashed var(--border-color); padding-top: 0.85rem;">
+              <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 0.5rem;">
+                <span style="font-size: 0.78rem; font-weight: 700; color: #a5b4fc; display: flex; align-items: center; gap: 0.35rem;">
+                  <span>🏷️</span> Dynamic / Custom Properties
+                </span>
+                <span id="custom-props-count" style="font-size: 0.7rem; color: #94a3b8;">0 custom fields</span>
+              </div>
+              <div id="dynamicFieldsContainer" style="display: flex; flex-direction: column; gap: 0.45rem;">
+                <!-- Dynamically rendered custom properties appear here -->
+              </div>
+              <div style="margin-top: 0.6rem; display: flex; gap: 0.4rem;">
+                <input type="text" id="new-prop-name" placeholder="Property (e.g. Catering, Address, Decoration)" class="form-input" style="font-size: 0.75rem; padding: 0.35rem 0.55rem; flex: 1.2;" />
+                <input type="text" id="new-prop-val" placeholder="Value (e.g. VIP Buffet)" class="form-input" style="font-size: 0.75rem; padding: 0.35rem 0.55rem; flex: 1;" />
+                <button type="button" class="btn-action btn-secondary" onclick="addCustomPropertyInline()" style="font-size: 0.75rem; padding: 0.35rem 0.65rem; border-color: rgba(99, 102, 241, 0.4); color: #c7d2fe;">+ Add Field</button>
+              </div>
+            </div>
+
+            <!-- PRIMARY ALTERATION SUBMIT BUTTONS -->
+            <div id="alter-buttons-container" style="margin-top: 1.1rem; display: flex; flex-direction: column; gap: 0.6rem;">
+              <button type="submit" id="btn-save-alter" class="btn-submit-booking"
+                style="background: linear-gradient(135deg, #d97706, #f59e0b);">
+                <span>💾 Save Alterations to Exp 3 bookings.json</span>
+              </button>
+              <div id="alter-extra-buttons-row" style="display: flex; gap: 0.5rem;">
+                <button type="button" class="btn-action btn-secondary"
+                  style="flex: 1; border-color: rgba(139, 92, 246, 0.4); color: #c4b5fd;"
+                  onclick="openAlterModalForCurrent()">
+                  <span>⚡ 5-Point Alter Studio</span>
+                </button>
+                <button type="button" class="btn-action btn-secondary"
+                  style="flex: 1; border-color: rgba(239, 68, 68, 0.4); color: #fca5a5;"
+                  onclick="deleteCurrentRegistration()">
+                  <span>🗑️ Delete / Revert Record</span>
+                </button>
+              </div>
+            </div>
+          </form>
+        </div>
+
+        <!-- ALTER SCHEMA CARD (REFERENCE PROJECT FEATURE) -->
+        <div class="config-card" style="margin-top: 1.25rem;">
+          <div class="section-label" style="margin-top: 0; display: flex; justify-content: space-between; align-items: center;">
+            <div style="display: flex; align-items: center; gap: 0.4rem;">
+              <span>⚡</span>
+              <span>Alter Schema (Add / Drop Columns)</span>
+            </div>
+            <span class="reg-id-badge" style="background: rgba(139, 92, 246, 0.2); color: #c4b5fd;">Exp 3 JSON</span>
+          </div>
+          <p style="font-size: 0.72rem; color: #94a3b8; margin: 0.3rem 0 0.75rem 0;">
+            Add or delete custom properties dynamically across all reservations or a single reservation. Changes are saved in <code>Exp3/altered_bookings.json</code>.
+          </p>
+          <form id="alterSchemaForm" onsubmit="handleAlterSchemaSubmit(event)">
+            <div class="form-group" style="margin-bottom: 0.6rem;">
+              <label class="form-label" style="font-size: 0.74rem;">Target Reservation</label>
+              <select id="alterTarget" class="form-select" style="font-size: 0.78rem; padding: 0.4rem 0.6rem;">
+                <option value="all">All Reservations</option>
+              </select>
+            </div>
+            <div class="form-group" style="margin-bottom: 0.6rem;">
+              <label class="form-label" style="font-size: 0.74rem;">Action</label>
+              <select id="alterAction" class="form-select" style="font-size: 0.78rem; padding: 0.4rem 0.6rem;" onchange="handleAlterActionChange(this.value)">
+                <option value="add">Add Column</option>
+                <option value="delete">Delete Column</option>
+              </select>
+            </div>
+            <div class="form-group" style="margin-bottom: 0.6rem;">
+              <label class="form-label" style="font-size: 0.74rem;">Column Name</label>
+              <input type="text" id="newColumnName" class="form-input" style="font-size: 0.78rem; padding: 0.4rem 0.6rem;" placeholder="e.g. Catering, Decoration, Zone" required />
+            </div>
+            <div class="form-group" id="defaultValRow" style="margin-bottom: 0.75rem;">
+              <label class="form-label" style="font-size: 0.74rem;">Default Value (Optional)</label>
+              <input type="text" id="newColumnDefault" class="form-input" style="font-size: 0.78rem; padding: 0.4rem 0.6rem;" placeholder="e.g. VIP Buffet" />
+            </div>
+            <button type="submit" class="btn-submit-booking" style="background: linear-gradient(135deg, #7c3aed, #8b5cf6); padding: 0.55rem;">
+              <span>⚡ Apply Schema Alteration</span>
+            </button>
+          </form>
+        </div>
+
+        <!-- RECENT RESERVATIONS & MANAGEMENT REGISTRY (Express Backend CRUD) -->
+        <div class="recent-reservations-card">
+          <div class="section-label"
+            style="margin-top: 0; display: flex; justify-content: space-between; align-items: center;">
+            <div style="display: flex; align-items: center; gap: 0.4rem;">
+              <span>⚡</span>
+              <span>Reservations Registry (Exp 2 Baseline + Exp 3)</span>
+            </div>
+            <span id="reg-count-badge" class="reg-id-badge" style="font-size: 0.68rem; background: rgba(245, 158, 11, 0.2); color: #fcd34d;">0 Bookings</span>
+          </div>
+
+          <div style="background: rgba(245, 158, 11, 0.08); border: 1px solid rgba(245, 158, 11, 0.25); border-radius: 6px; padding: 0.5rem 0.65rem; font-size: 0.72rem; color: #fde68a; margin-bottom: 0.75rem;">
+            📌 <strong>Storage Flow:</strong> Exp 2 records are read-only baseline. Alterations & new reservations are saved into <code>Exp3/bookings.json</code>. Dynamic fields are saved in <code>Exp3/altered_bookings.json</code>.
+          </div>
+
+          <!-- Quick Search -->
+          <div style="margin-bottom: 0.75rem;">
+            <input type="text" id="reg-search-input" placeholder="🔍 Search altered by name, phone or REQ ID..."
+              class="form-input" style="font-size: 0.78rem; padding: 0.45rem 0.75rem;"
+              oninput="filterBookingsList(this.value)" />
+          </div>
+
+          <div class="recent-list" id="recent-bookings-list">
+            <div style="font-size: 0.75rem; color: #64748b; padding: 0.5rem 0;">Loading altered reservations from Express.js...
+            </div>
+          </div>
+        </div>
+
+        <!-- FURNITURE & COLOR LEGEND -->
+        <div class="legend-card">
+          <div class="section-label" style="margin-top: 0;">Furniture & Color Legend</div>
+          <div class="legend-grid">
+            <div class="legend-row">
+              <div class="legend-left">
+                <span class="swatch-icon swatch-rect"></span>
+                <span>Rectangle Banquet Table</span>
+              </div>
+              <span class="legend-tag">152 × 84 cm</span>
+            </div>
+            <div class="legend-row">
+              <div class="legend-left">
+                <span class="swatch-icon swatch-round"></span>
+                <span>Round Gala Table</span>
+              </div>
+              <span class="legend-tag">Ø 118 cm</span>
+            </div>
+            <div class="legend-row">
+              <div class="legend-left">
+                <span class="swatch-icon swatch-square"></span>
+                <span>Square Dining Table</span>
+              </div>
+              <span class="legend-tag">96 × 96 cm</span>
+            </div>
+            <div class="legend-row">
+              <div class="legend-left">
+                <div
+                  style="width: 16px; height: 12px; background: #1e293b; border: 1.5px solid #475569; border-radius: 3px;">
+                </div>
+                <span>Cushioned Dining Chair</span>
+              </div>
+              <span class="legend-tag">Inward Ergonomic</span>
+            </div>
+          </div>
+        </div>
+      </aside>
+
+      <!-- VISUALIZATION & FLOOR PLAN CANVAS -->
+      <section class="canvas-area">
+        <div class="visualization-card">
+          <!-- TOP METRICS HEADER -->
+          <div class="canvas-top-bar">
+            <div class="canvas-title-group">
+              <h2 id="active-booking-title">🏛️ Hall Floor Blueprint</h2>
+              <p class="canvas-hint" id="active-booking-subtitle">Click any table to add chairs (+1), or hover to adjust
+                seats and toggle reservation status</p>
+            </div>
+
+            <div class="metrics-row">
+              <div class="metric-badge">
+                <span class="metric-value highlight-green" id="stat-total-seats">24</span>
+                <span class="metric-label">Total Seats</span>
+              </div>
+              <div class="metric-badge">
+                <span class="metric-value" id="stat-total-tables">6</span>
+                <span class="metric-label">Tables</span>
+              </div>
+              <div class="metric-badge">
+                <span class="metric-value highlight-amber" id="stat-hall-area">360 m²</span>
+                <span class="metric-label">Floor Area</span>
+              </div>
+              <div class="metric-badge">
+                <span class="metric-value" id="stat-density">0.07</span>
+                <span class="metric-label">Seats / m²</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- ARCHITECTURAL BLUEPRINT WITH DYNAMIC RULERS -->
+          <div class="architectural-layout-wrapper">
+            <!-- Corner Joint -->
+            <div class="ruler-corner">0,0</div>
+
+            <!-- Top Width Ruler -->
+            <div class="ruler-top" id="ruler-top">
+              <span>0 m</span>
+              <strong id="ruler-width-label">Width: 18.0 m</strong>
+              <span id="ruler-top-max">18 m</span>
+            </div>
+
+            <!-- Left Depth Ruler -->
+            <div class="ruler-left" id="ruler-left">
+              <span class="ruler-mark">0 m</span>
+              <div class="ruler-vertical-text" id="ruler-depth-label">Depth: 20.0 m</div>
+              <span class="ruler-mark" id="ruler-left-max">20 m</span>
+            </div>
+
+            <!-- FLOOR PLAN VIEWPORT -->
+            <div class="hall-floor-viewport">
+              <div class="hall-floor" id="hall-floor">
+                <!-- Architectural landmarks -->
+                <div class="hall-landmark landmark-buffet">🍴 Serving Buffet Counter</div>
+                <div class="hall-landmark landmark-kitchen">🚪 Kitchen & Service</div>
+                <div class="hall-landmark landmark-bar">🍸 Beverage Station</div>
+                <div class="hall-landmark landmark-entrance">🚪 Main Entrance & Host</div>
+
+                <!-- Table Grid Layout -->
+                <div class="hall-grid" id="grid">
+                  <!-- Tables dynamically rendered by JavaScript -->
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- CANVAS FOOTER INSTRUCTIONS -->
+          <div class="canvas-footer">
+            <div class="footer-instructions">
+              <span>💡 Interactive Tips:</span>
+              <span class="instruction-tag">Click Table = +1 Chair</span>
+              <span class="instruction-tag">Hover Table = Quick +/- Controls</span>
+              <span class="instruction-tag">Click Badge = Available / Occupied / Reserved</span>
+            </div>
+            <div id="live-dimensions-summary" style="font-weight: 600; color: #94a3b8;">
+              Proportions: 18m Width × 20m Depth (Ratio 1:1.11)
+            </div>
+          </div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <!-- 5-POINT ALTERATION INTERACTIVE MODAL DIALOG -->
+  <div id="alter-modal" class="modal-backdrop">
+    <div class="modal-container">
+      <div class="modal-header">
+        <div class="modal-title">
+          <span>⚡</span>
+          <span id="modal-title-text">5-Point Alteration Studio: REQ-1001</span>
+        </div>
+        <button type="button" class="modal-close-btn" onclick="closeAlterModal()">&times;</button>
+      </div>
+
+      <div class="modal-body">
+        <div
+          style="background: rgba(37, 99, 235, 0.1); border: 1px solid rgba(37, 99, 235, 0.3); border-radius: 8px; padding: 0.75rem 1rem; font-size: 0.8rem; color: #bfdbfe;">
+          <strong>🎯 Exp 3 Alteration Requirement:</strong> Modify existing registrations (their number or any other
+          details) by making five specific changes. You can test each change individually or click the demo preset
+          button.
+        </div>
+
+        <div style="display: flex; justify-content: flex-end;">
+          <button type="button" class="btn-action btn-secondary"
+            style="border-color: #8b5cf6; color: #c4b5fd; font-size: 0.76rem;" onclick="applyQuick5Preset()">
+            <span>🎲 Load Demo 5 Changes Preset</span>
+          </button>
+        </div>
+
+        <!-- CHANGE 1: PHONE NUMBER -->
+        <div class="alter-row active-change">
+          <div class="alter-row-header">
+            <span class="alter-label">
+              <span class="chip-num"
+                style="background:#f59e0b; color:#fff; width:18px; height:18px; border-radius:50%; display:inline-flex; align-items:center; justify-content:center; font-size:0.68rem; font-weight:bold;">1</span>
+              <span>Change 1: Customer Phone Number (Their Number)</span>
+            </span>
+            <span class="alter-diff-indicator" id="modal-diff-phone">Unchanged</span>
+          </div>
+          <div class="alter-input-grid">
+            <div class="current-val-box">
+              <strong>Current Phone:</strong>
+              <span id="modal-curr-phone">--</span>
+            </div>
+            <div>
+              <input type="tel" id="modal-input-phone" maxlength="10" placeholder="New 10-digit number"
+                class="form-input" style="font-size: 0.85rem;" oninput="onModalFieldChange('phone')" />
+            </div>
+          </div>
+        </div>
+
+        <!-- CHANGE 2: CUSTOMER NAME -->
+        <div class="alter-row active-change">
+          <div class="alter-row-header">
+            <span class="alter-label">
+              <span class="chip-num"
+                style="background:#f59e0b; color:#fff; width:18px; height:18px; border-radius:50%; display:inline-flex; align-items:center; justify-content:center; font-size:0.68rem; font-weight:bold;">2</span>
+              <span>Change 2: Customer Name</span>
+            </span>
+            <span class="alter-diff-indicator" id="modal-diff-name">Unchanged</span>
+          </div>
+          <div class="alter-input-grid">
+            <div class="current-val-box">
+              <strong>Current Name:</strong>
+              <span id="modal-curr-name">--</span>
+            </div>
+            <div>
+              <input type="text" id="modal-input-name" placeholder="New Customer Name" class="form-input"
+                style="font-size: 0.85rem;" oninput="onModalFieldChange('name')" />
+            </div>
+          </div>
+        </div>
+
+        <!-- CHANGE 3: EVENT SCHEDULE (DATE & DAY) -->
+        <div class="alter-row active-change">
+          <div class="alter-row-header">
+            <span class="alter-label">
+              <span class="chip-num"
+                style="background:#f59e0b; color:#fff; width:18px; height:18px; border-radius:50%; display:inline-flex; align-items:center; justify-content:center; font-size:0.68rem; font-weight:bold;">3</span>
+              <span>Change 3: Event Schedule (Date & Day)</span>
+            </span>
+            <span class="alter-diff-indicator" id="modal-diff-schedule">Unchanged</span>
+          </div>
+          <div class="alter-input-grid">
+            <div class="current-val-box">
+              <strong>Current Date:</strong>
+              <span id="modal-curr-schedule">--</span>
+            </div>
+            <div style="display: flex; gap: 0.4rem;">
+              <input type="date" id="modal-input-date" class="form-input" style="font-size: 0.8rem;"
+                oninput="onModalFieldChange('schedule')" />
+              <select id="modal-input-day" class="form-select" style="font-size: 0.8rem; width: 110px;"
+                onchange="onModalFieldChange('schedule')">
+                <option value="Monday">Mon</option>
+                <option value="Tuesday">Tue</option>
+                <option value="Wednesday">Wed</option>
+                <option value="Thursday">Thu</option>
+                <option value="Friday">Fri</option>
+                <option value="Saturday">Sat</option>
+                <option value="Sunday">Sun</option>
+              </select>
+            </div>
+          </div>
+        </div>
+
+        <!-- CHANGE 4: HALL DIMENSIONS -->
+        <div class="alter-row active-change">
+          <div class="alter-row-header">
+            <span class="alter-label">
+              <span class="chip-num"
+                style="background:#f59e0b; color:#fff; width:18px; height:18px; border-radius:50%; display:inline-flex; align-items:center; justify-content:center; font-size:0.68rem; font-weight:bold;">4</span>
+              <span>Change 4: Hall Dimensions (Width × Length)</span>
+            </span>
+            <span class="alter-diff-indicator" id="modal-diff-dim">Unchanged</span>
+          </div>
+          <div class="alter-input-grid">
+            <div class="current-val-box">
+              <strong>Current Dimensions:</strong>
+              <span id="modal-curr-dim">--</span>
+            </div>
+            <div style="display: flex; gap: 0.4rem; align-items: center;">
+              <input type="number" id="modal-input-width" min="8" max="60" placeholder="Width" class="modern-input"
+                style="width: 75px; text-align: center;" oninput="onModalFieldChange('dim')" />
+              <span style="color: #64748b;">m ×</span>
+              <input type="number" id="modal-input-length" min="8" max="60" placeholder="Length" class="modern-input"
+                style="width: 75px; text-align: center;" oninput="onModalFieldChange('dim')" />
+              <span style="color: #64748b;">m</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- CHANGE 5: SEATING CAPACITY & TABLES -->
+        <div class="alter-row active-change">
+          <div class="alter-row-header">
+            <span class="alter-label">
+              <span class="chip-num"
+                style="background:#f59e0b; color:#fff; width:18px; height:18px; border-radius:50%; display:inline-flex; align-items:center; justify-content:center; font-size:0.68rem; font-weight:bold;">5</span>
+              <span>Change 5: Seating Capacity & Furniture (Tables & Chairs)</span>
+            </span>
+            <span class="alter-diff-indicator" id="modal-diff-seating">Unchanged</span>
+          </div>
+          <div class="alter-input-grid">
+            <div class="current-val-box">
+              <strong>Current Seating:</strong>
+              <span id="modal-curr-seating">--</span>
+            </div>
+            <div style="display: flex; gap: 0.4rem; align-items: center;">
+              <input type="number" id="modal-input-tables" min="1" max="30" placeholder="Tables" class="modern-input"
+                style="width: 70px; text-align: center;" oninput="onModalFieldChange('seating')" />
+              <span style="color: #64748b; font-size: 0.72rem;">Tables •</span>
+              <input type="number" id="modal-input-chairs" min="1" max="14" placeholder="Chairs" class="modern-input"
+                style="width: 70px; text-align: center;" oninput="onModalFieldChange('seating')" />
+              <span style="color: #64748b; font-size: 0.72rem;">Chairs/T</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- ALTERATION HISTORY FEED -->
+        <div style="margin-top: 0.5rem;">
+          <div
+            style="font-size: 0.78rem; font-weight: 700; color: #94a3b8; margin-bottom: 0.35rem; display: flex; align-items: center; gap: 0.3rem;">
+            <span>📜</span>
+            <span>Alteration Changelog for this Registration:</span>
+          </div>
+          <div id="modal-alter-history" class="log-feed-box">
+            <div style="color: #64748b;">No previous alterations logged for this record.</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="modal-footer">
+        <button type="button" class="btn-action btn-secondary" onclick="closeAlterModal()">Close</button>
+        <button type="button" class="btn-submit-booking"
+          style="background: linear-gradient(135deg, #d97706, #f59e0b); padding: 0.6rem 1.4rem;"
+          onclick="submit5PointAlterations()">
+          <span>💾 Apply 5 Changes (Express PATCH)</span>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- JAVASCRIPT LOGIC WITH EXPRESS.JS CRUD & ALTERATION INTEGRATION -->
+  <script>
+    // Dynamically detect server base URL
+    // When served by Express (including fallback ports), use same origin.
+    // If opened via file://, Live Server (5500/5501), or Exp 2 (port 3000), connect to port 3001.
+    const BASE_URL = (window.location.protocol === 'file:' || window.location.port === '5500' || window.location.port === '5501' || window.location.port === '3000')
+      ? 'http://localhost:3001'
+      : '';
+
+    function escapeHtml(str) {
+      return String(str ?? '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;');
+    }
+
+    // Application state
+    const state = {
+      width: 18,
+      depth: 20,
+      tableCount: 6,
+      chairsPerTable: 4,
+      shapeFilter: 'mixed',
+      currentFloor: 1,
+      activeReqId: null,
+      currentMode: 'alter',
+      tables: [],
+      exp2Bookings: [],
+      bookings: [] // Holds only altered bookings for Exp 3
+    };
+
+    const SHAPES = ['rectangle', 'round', 'square'];
+
+    // Standard core fields
+    const CORE_FIELDS = [
+      'reqId', 'id', 'name', 'phone', 'date', 'day',
+      'hallWidth', 'hallLength', 'hallDimension',
+      'tables', 'chairs', 'totalChairs', 'totals',
+      'tableType', 'shapeFilter', 'layoutStyle', 'floorLevel',
+      'tableStates', 'status', 'createdAt', 'updatedAt',
+      'isAltered', 'alterationLog', 'lastAlteredAt', 'isCreatedInExp3',
+      'source', 'origin'
+    ];
+
+    // Modal active target
+    let modalTargetBooking = null;
+
+    // Initialize layout state
+    function initState() {
+      state.tables = [];
+      for (let i = 0; i < state.tableCount; i++) {
+        let shape = state.shapeFilter === 'mixed'
+          ? SHAPES[i % SHAPES.length]
+          : state.shapeFilter;
+
+        state.tables.push({
+          id: i + 1,
+          shape: shape,
+          chairs: state.chairsPerTable,
+          status: 'available'
+        });
+      }
+    }
+
+    // Handle Width & Depth Changes
+    function handleDimensionChange() {
+      const widthInput = document.getElementById('hall-width');
+      const depthInput = document.getElementById('hall-depth');
+
+      let width = Math.max(8, parseInt(widthInput.value) || 18);
+      let depth = Math.max(8, parseInt(depthInput.value) || 20);
+
+      state.width = width;
+      state.depth = depth;
+
+      updateHallDimensions();
+      updateMetrics();
+    }
+
+    // Apply architectural dimensions & scale aspect-ratio
+    function updateHallDimensions() {
+      const floor = document.getElementById('hall-floor');
+      const rulerWidthLabel = document.getElementById('ruler-width-label');
+      const rulerDepthLabel = document.getElementById('ruler-depth-label');
+      const rulerTopMax = document.getElementById('ruler-top-max');
+      const rulerLeftMax = document.getElementById('ruler-left-max');
+      const headerDim = document.getElementById('header-dim');
+      const liveDim = document.getElementById('live-dimensions-summary');
+
+      // Update Aspect Ratio dynamically
+      if (floor) {
+        floor.style.aspectRatio = `${state.width} / ${state.depth}`;
+
+        const grid = document.getElementById('grid');
+        if (grid) {
+          if (state.width > state.depth * 1.3) {
+            grid.style.gridTemplateColumns = 'repeat(auto-fit, minmax(180px, 1fr))';
+          } else if (state.depth > state.width * 1.3) {
+            grid.style.gridTemplateColumns = 'repeat(2, minmax(160px, 1fr))';
+          } else {
+            grid.style.gridTemplateColumns = 'repeat(auto-fit, minmax(200px, 1fr))';
+          }
+        }
+      }
+
+      // Update Rulers
+      if (rulerWidthLabel) rulerWidthLabel.textContent = `Width: ${state.width}.0 m`;
+      if (rulerDepthLabel) rulerDepthLabel.textContent = `Depth: ${state.depth}.0 m`;
+      if (rulerTopMax) rulerTopMax.textContent = `${state.width} m`;
+      if (rulerLeftMax) rulerLeftMax.textContent = `${state.depth} m`;
+      if (headerDim) headerDim.textContent = `${state.width}m × ${state.depth}m`;
+
+      const ratio = (state.depth / state.width).toFixed(2);
+      if (liveDim) {
+        liveDim.textContent = `Proportions: ${state.width}m Width × ${state.depth}m Depth (Ratio 1:${ratio})`;
+      }
+    }
+
+    // Stepper button helper (+/-)
+    function stepInput(inputId, delta) {
+      const input = document.getElementById(inputId);
+      if (!input) return;
+
+      let val = parseInt(input.value) || 0;
+      let min = input.min !== '' ? parseInt(input.min) : -Infinity;
+      let max = input.max !== '' ? parseInt(input.max) : Infinity;
+
+      let newVal = Math.min(max, Math.max(min, val + delta));
+      input.value = newVal;
+
+      if (inputId === 'hall-width' || inputId === 'hall-depth') {
+        handleDimensionChange();
+      } else if (inputId === 'table-count') {
+        handleTableCountChange(newVal);
+      } else if (inputId === 'chairs-per-table') {
+        handleChairsChange(newVal);
+      }
+    }
+
+    // Handle Table Count Change
+    function handleTableCountChange(val) {
+      let count = Math.max(1, Math.min(30, parseInt(val) || 6));
+      state.tableCount = count;
+
+      if (state.tables.length < count) {
+        for (let i = state.tables.length; i < count; i++) {
+          let shape = state.shapeFilter === 'mixed'
+            ? SHAPES[i % SHAPES.length]
+            : state.shapeFilter;
+          state.tables.push({
+            id: i + 1,
+            shape: shape,
+            chairs: state.chairsPerTable,
+            status: 'available'
+          });
+        }
+      } else if (state.tables.length > count) {
+        state.tables = state.tables.slice(0, count);
+      }
+
+      renderGrid();
+      updateMetrics();
+    }
+
+    // Handle Global Chairs Per Table Change
+    function handleChairsChange(val) {
+      let chairs = Math.max(1, Math.min(14, parseInt(val) || 4));
+      state.chairsPerTable = chairs;
+
+      state.tables.forEach(table => {
+        table.chairs = chairs;
+      });
+
+      renderGrid();
+      updateMetrics();
+    }
+
+    // Preset selection
+    function applyPreset(width, depth, tables, chairs, btn, floorName) {
+      document.querySelectorAll('.preset-btn').forEach(b => b.classList.remove('active'));
+      if (btn) btn.classList.add('active');
+
+      if (floorName) {
+        const floorLabel = document.getElementById('header-floor-name');
+        if (floorLabel) floorLabel.textContent = floorName;
+      }
+
+      document.getElementById('hall-width').value = width;
+      document.getElementById('hall-depth').value = depth;
+      document.getElementById('table-count').value = tables;
+      document.getElementById('chairs-per-table').value = chairs;
+
+      state.width = width;
+      state.depth = depth;
+      state.tableCount = tables;
+      state.chairsPerTable = chairs;
+
+      initState();
+      updateHallDimensions();
+      renderGrid();
+      updateMetrics();
+    }
+
+    // Floor Switcher
+    function switchFloor(floorNum, btn) {
+      state.currentFloor = floorNum;
+      document.querySelectorAll('.floor-tab-btn').forEach(b => b.classList.remove('active'));
+      if (btn) btn.classList.add('active');
+
+      const floorLabel = document.getElementById('header-floor-name');
+      if (floorLabel) {
+        floorLabel.textContent = floorNum === 1 ? 'Floor 1 (Cozy)' : 'Floor 2 (Grand Banquet)';
+      }
+
+      if (floorNum === 1) {
+        applyPreset(18, 20, 6, 4, null, 'Floor 1 (Cozy)');
+      } else {
+        applyPreset(24, 30, 8, 8, null, 'Floor 2 (Grand Banquet)');
+      }
+    }
+
+    // Shape Filter Change
+    function setShapeFilter(shape, btn) {
+      document.querySelectorAll('.shape-btn').forEach(b => b.classList.remove('active'));
+      if (btn) btn.classList.add('active');
+
+      state.shapeFilter = shape;
+      state.tables.forEach((t, i) => {
+        t.shape = shape === 'mixed' ? SHAPES[i % SHAPES.length] : shape;
+      });
+
+      renderGrid();
+    }
+
+    // Click on table to add 1 chair directly
+    function onTableClick(event, tableId) {
+      if (event.target.closest('.table-spot-actions')) {
+        return;
+      }
+      addChairToTable(tableId);
+    }
+
+    // Add 1 chair to a specific table
+    function addChairToTable(tableId) {
+      const table = state.tables.find(t => t.id === tableId);
+      if (table && table.chairs < 14) {
+        table.chairs += 1;
+        renderSingleTable(tableId);
+        updateMetrics();
+        triggerTablePulse(tableId);
+      }
+    }
+
+    // Remove 1 chair from a specific table
+    function removeChairFromTable(tableId) {
+      const table = state.tables.find(t => t.id === tableId);
+      if (table && table.chairs > 1) {
+        table.chairs -= 1;
+        renderSingleTable(tableId);
+        updateMetrics();
+        triggerTablePulse(tableId);
+      }
+    }
+
+    // Pulse animation
+    function triggerTablePulse(tableId) {
+      const el = document.getElementById(`table-${tableId}`);
+      if (el) {
+        el.classList.add('pulse-anim');
+        setTimeout(() => el.classList.remove('pulse-anim'), 350);
+      }
+    }
+
+    // Toggle reservation status
+    function toggleStatus(tableId) {
+      const table = state.tables.find(t => t.id === tableId);
+      if (!table) return;
+
+      const statuses = ['available', 'occupied', 'reserved'];
+      const nextIdx = (statuses.indexOf(table.status) + 1) % statuses.length;
+      table.status = statuses[nextIdx];
+
+      const spot = document.getElementById(`spot-${tableId}`);
+      if (spot) {
+        const pill = spot.querySelector('.table-status-pill');
+        if (pill) {
+          pill.className = `table-status-pill ${table.status}`;
+          pill.textContent = table.status;
+        }
+      }
+    }
+
+    // Reset all tables to 'available'
+    function resetAllAvailable() {
+      state.tables.forEach(t => t.status = 'available');
+      renderGrid();
+    }
+
+    // Regenerate layout
+    function regenerateLayout() {
+      initState();
+      renderGrid();
+      updateMetrics();
+    }
+
+    // Render all tables in the grid
+    function renderGrid() {
+      const grid = document.getElementById('grid');
+      if (!grid) return;
+      grid.innerHTML = '';
+
+      state.tables.forEach(t => {
+        const spot = document.createElement('div');
+        spot.className = 'table-spot';
+        spot.id = `spot-${t.id}`;
+        spot.onclick = (e) => onTableClick(e, t.id);
+
+        spot.innerHTML = generateTableHtml(t);
+        grid.appendChild(spot);
+
+        positionChairsForTable(t);
+      });
+    }
+
+    // Re-render only a single table
+    function renderSingleTable(tableId) {
+      const table = state.tables.find(t => t.id === tableId);
+      const spot = document.getElementById(`spot-${tableId}`);
+      if (table && spot) {
+        spot.innerHTML = generateTableHtml(table);
+        positionChairsForTable(table);
+      }
+    }
+
+    // HTML Generator for a table
+    function generateTableHtml(t) {
+      return `
+        <div class="table-spot-actions">
+          <button type="button" class="table-mini-btn" onclick="addChairToTable(${t.id})" title="Add Chair (+1)">+</button>
+          <button type="button" class="table-mini-btn danger-btn" onclick="removeChairFromTable(${t.id})" title="Remove Chair (−1)">−</button>
+          <span class="table-status-pill ${t.status}" onclick="toggleStatus(${t.id})" title="Toggle Available / Occupied / Reserved">${t.status}</span>
+        </div>
+        <div class="table ${t.shape}" id="table-${t.id}" title="Click table to add chair (+1)">
+          <div class="table-center-label">
+            <span class="table-num">T-${String(t.id).padStart(2, '0')}</span>
+            <span class="table-capacity-indicator">${t.chairs} Seats</span>
+          </div>
+        </div>
+      `;
+    }
+
+    // Chair Positioning Dispatcher
+    function positionChairsForTable(t) {
+      const tableEl = document.getElementById(`table-${t.id}`);
+      if (!tableEl) return;
+
+      tableEl.querySelectorAll('.chair').forEach(c => c.remove());
+      const count = t.chairs;
+
+      if (t.shape === 'round') {
+        positionRoundChairs(tableEl, count);
+      } else if (t.shape === 'rectangle') {
+        positionBanquetChairs(tableEl, count);
+      } else {
+        positionSquareChairs(tableEl, count);
+      }
+    }
+
+    // Round Table Chair Layout (Realistic polar inward-facing)
+    function positionRoundChairs(tableEl, count) {
+      const radius = 68;
+      for (let i = 0; i < count; i++) {
+        const angleDeg = i * (360 / count);
+        const rad = (angleDeg * Math.PI) / 180;
+        const x = Math.sin(rad) * radius;
+        const y = -Math.cos(rad) * radius;
+        addPlacedChair(tableEl, x, y, angleDeg);
+      }
+    }
+
+    // Banquet Rectangular Chair Layout
+    function positionBanquetChairs(tableEl, count) {
+      const chairDistY = 56;
+      const chairDistX = 90;
+
+      if (count === 1) {
+        addPlacedChair(tableEl, 0, -chairDistY, 0);
+      } else if (count === 2) {
+        addPlacedChair(tableEl, 0, -chairDistY, 0);
+        addPlacedChair(tableEl, 0, chairDistY, 180);
+      } else if (count === 3) {
+        addPlacedChair(tableEl, 0, -chairDistY, 0);
+        addPlacedChair(tableEl, 0, chairDistY, 180);
+        addPlacedChair(tableEl, chairDistX, 0, 90);
+      } else if (count === 4) {
+        [-36, 36].forEach(x => {
+          addPlacedChair(tableEl, x, -chairDistY, 0);
+          addPlacedChair(tableEl, x, chairDistY, 180);
+        });
+      } else if (count === 5) {
+        [-36, 36].forEach(x => {
+          addPlacedChair(tableEl, x, -chairDistY, 0);
+          addPlacedChair(tableEl, x, chairDistY, 180);
+        });
+        addPlacedChair(tableEl, chairDistX, 0, 90);
+      } else if (count === 6) {
+        [-38, 38].forEach(x => {
+          addPlacedChair(tableEl, x, -chairDistY, 0);
+          addPlacedChair(tableEl, x, chairDistY, 180);
+        });
+        addPlacedChair(tableEl, -chairDistX, 0, 270);
+        addPlacedChair(tableEl, chairDistX, 0, 90);
+      } else {
+        const remaining = count - 2;
+        const topCount = Math.ceil(remaining / 2);
+        const bottomCount = Math.floor(remaining / 2);
+
+        function getSpacing(n) {
+          if (n <= 1) return [0];
+          const step = 94 / (n - 1);
+          return Array.from({ length: n }, (_, i) => -47 + i * step);
+        }
+
+        getSpacing(topCount).forEach(x => addPlacedChair(tableEl, x, -chairDistY, 0));
+        getSpacing(bottomCount).forEach(x => addPlacedChair(tableEl, x, chairDistY, 180));
+        addPlacedChair(tableEl, -chairDistX, 0, 270);
+        addPlacedChair(tableEl, chairDistX, 0, 90);
+      }
+    }
+
+    // Square Table Chair Layout
+    function positionSquareChairs(tableEl, count) {
+      const dist = 56;
+      if (count === 1) {
+        addPlacedChair(tableEl, 0, -dist, 0);
+      } else if (count === 2) {
+        addPlacedChair(tableEl, 0, -dist, 0);
+        addPlacedChair(tableEl, 0, dist, 180);
+      } else if (count === 3) {
+        addPlacedChair(tableEl, 0, -dist, 0);
+        addPlacedChair(tableEl, dist, 0, 90);
+        addPlacedChair(tableEl, -dist, 0, 270);
+      } else if (count === 4) {
+        addPlacedChair(tableEl, 0, -dist, 0);
+        addPlacedChair(tableEl, dist, 0, 90);
+        addPlacedChair(tableEl, 0, dist, 180);
+        addPlacedChair(tableEl, -dist, 0, 270);
+      } else if (count === 6) {
+        [-20, 20].forEach(x => {
+          addPlacedChair(tableEl, x, -dist, 0);
+          addPlacedChair(tableEl, x, dist, 180);
+        });
+        addPlacedChair(tableEl, dist, 0, 90);
+        addPlacedChair(tableEl, -dist, 0, 270);
+      } else if (count === 8) {
+        [-20, 20].forEach(x => {
+          addPlacedChair(tableEl, x, -dist, 0);
+          addPlacedChair(tableEl, x, dist, 180);
+        });
+        [-20, 20].forEach(y => {
+          addPlacedChair(tableEl, dist, y, 90);
+          addPlacedChair(tableEl, -dist, y, 270);
+        });
+      } else {
+        const radius = 64;
+        for (let i = 0; i < count; i++) {
+          const angleDeg = i * (360 / count);
+          const rad = (angleDeg * Math.PI) / 180;
+          const x = Math.sin(rad) * radius;
+          const y = -Math.cos(rad) * radius;
+          addPlacedChair(tableEl, x, y, angleDeg);
+        }
+      }
+    }
+
+    // Helper: Place chair
+    function addPlacedChair(tableEl, x, y, angleDeg) {
+      const chair = createChairElement();
+      chair.style.top = '50%';
+      chair.style.left = '50%';
+      chair.style.transform = `translate(calc(-50% + ${x}px), calc(-50% + ${y}px)) rotate(${angleDeg}deg)`;
+      tableEl.appendChild(chair);
+    }
+
+    // Helper: Create chair DOM
+    function createChairElement() {
+      const chair = document.createElement('div');
+      chair.className = 'chair';
+      chair.innerHTML = `
+        <div class="chair-cushion">
+          <div class="chair-backrest"></div>
+        </div>
+      `;
+      return chair;
+    }
+
+    // Update Top & Sidebar Analytics Badges
+    function updateMetrics() {
+      const totalSeats = state.tables.reduce((acc, t) => acc + t.chairs, 0);
+      const totalTables = state.tables.length;
+      const area = state.width * state.depth;
+      const density = (totalSeats / area).toFixed(2);
+
+      const statSeats = document.getElementById('stat-total-seats');
+      const statTables = document.getElementById('stat-total-tables');
+      const statArea = document.getElementById('stat-hall-area');
+      const statDensity = document.getElementById('stat-density');
+      const headerSeats = document.getElementById('header-seats');
+
+      if (statSeats) statSeats.textContent = totalSeats;
+      if (headerSeats) headerSeats.textContent = totalSeats;
+      if (statTables) statTables.textContent = totalTables;
+      if (statArea) statArea.textContent = `${area} m²`;
+      if (statDensity) statDensity.textContent = density;
+    }
+
+    // Helper: Local Today Date String (YYYY-MM-DD)
+    function getTodayDateString() {
+      const now = new Date();
+      const year = now.getFullYear();
+      const month = String(now.getMonth() + 1).padStart(2, '0');
+      const day = String(now.getDate()).padStart(2, '0');
+      return `${year}-${month}-${day}`;
+    }
+
+    // Auto-update Day of week based on chosen date
+    function autoUpdateDayOfWeek(dateString) {
+      if (!dateString) return;
+      const parts = dateString.split('-');
+      if (parts.length === 3) {
+        const d = new Date(parseInt(parts[0]), parseInt(parts[1]) - 1, parseInt(parts[2]));
+        const days = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
+        const daySelect = document.getElementById('day');
+        if (daySelect && !isNaN(d.getTime())) {
+          daySelect.value = days[d.getDay()];
+        }
+      }
+    }
+
+    // Validation: Full Name
+    function validateNameInput() {
+      const input = document.getElementById('name');
+      const feedback = document.getElementById('name-feedback');
+      if (!input || !feedback) return false;
+      const val = input.value.trim();
+
+      if (val.length === 0) {
+        input.classList.remove('is-valid', 'is-invalid');
+        feedback.className = 'field-feedback';
+        feedback.textContent = '';
+        return false;
+      }
+      if (val.length < 2) {
+        input.classList.add('is-invalid');
+        input.classList.remove('is-valid');
+        feedback.className = 'field-feedback error';
+        feedback.textContent = '⚠️ Full Name must be at least 2 characters.';
+        return false;
+      }
+      input.classList.add('is-valid');
+      input.classList.remove('is-invalid');
+      feedback.className = 'field-feedback success';
+      feedback.textContent = '✓ Name is valid.';
+      return true;
+    }
+
+    // Validation: Phone Number (strictly 10 digits)
+    function validatePhoneInput() {
+      const input = document.getElementById('phone');
+      const feedback = document.getElementById('phone-feedback');
+      if (!input || !feedback) return false;
+
+      input.value = input.value.replace(/\D/g, '');
+      const val = input.value;
+
+      if (val.length === 0) {
+        input.classList.remove('is-valid', 'is-invalid');
+        feedback.className = 'field-feedback';
+        feedback.textContent = '';
+        return false;
+      }
+      if (val.length < 10) {
+        input.classList.add('is-invalid');
+        input.classList.remove('is-valid');
+        feedback.className = 'field-feedback error';
+        feedback.textContent = `⚠️ Wrong phone number: ${val.length}/10 digits (must be exactly 10 digits).`;
+        return false;
+      }
+      if (val.length === 10) {
+        input.classList.add('is-valid');
+        input.classList.remove('is-invalid');
+        feedback.className = 'field-feedback success';
+        feedback.textContent = '✓ Valid 10-digit phone number.';
+        return true;
+      }
+      return false;
+    }
+
+    // Validation: Event Date
+    function validateDateInput(dateVal) {
+      const input = document.getElementById('date');
+      const feedback = document.getElementById('date-feedback');
+      if (!input || !feedback) return false;
+
+      const todayStr = getTodayDateString();
+
+      if (!dateVal) {
+        input.classList.remove('is-valid', 'is-invalid');
+        feedback.className = 'field-feedback';
+        feedback.textContent = '';
+        return false;
+      }
+
+      if (dateVal < todayStr) {
+        input.classList.add('is-invalid');
+        input.classList.remove('is-valid');
+        feedback.className = 'field-feedback error';
+        feedback.textContent = `❌ Registration error: Previous/past dates (${dateVal}) are not allowed! Resetting to today.`;
+
+        setTimeout(() => {
+          input.value = todayStr;
+          autoUpdateDayOfWeek(todayStr);
+          input.classList.add('is-valid');
+          input.classList.remove('is-invalid');
+          feedback.className = 'field-feedback success';
+          feedback.textContent = `✓ Date reset to today (${todayStr}).`;
+        }, 1200);
+        return false;
+      }
+
+      input.classList.add('is-valid');
+      input.classList.remove('is-invalid');
+      feedback.className = 'field-feedback success';
+      feedback.textContent = `✓ Valid registration date: ${dateVal}`;
+      return true;
+    }
+
+    // ====================================================
+    // CRUD MODE SWITCHING (ALTER VS CREATE)
+    // ====================================================
+
+    function switchCrudMode(mode) {
+      state.currentMode = mode;
+      const tabAlter = document.getElementById('tab-alter-mode');
+      const tabCreate = document.getElementById('tab-create-mode');
+      const selectorContainer = document.getElementById('exp2-selector-container');
+      const formTitle = document.getElementById('form-card-title');
+      const formSubtitle = document.getElementById('form-card-subtitle');
+      const alterBanner = document.getElementById('active-alter-banner');
+      const submitBtn = document.getElementById('btn-save-alter');
+      const extraBtnsRow = document.getElementById('alter-extra-buttons-row');
+      const msg = document.getElementById('msg');
+      if (msg) { msg.className = 'msg-banner'; msg.textContent = ''; }
+
+      if (mode === 'create') {
+        if (tabAlter) tabAlter.classList.remove('active', 'alter-mode');
+        if (tabCreate) tabCreate.classList.add('active', 'create-mode');
+        if (selectorContainer) selectorContainer.style.display = 'none';
+
+        if (formTitle) {
+          formTitle.innerHTML = '<span>➕</span><span>Create New Reservation (Exp 3)</span>';
+        }
+        if (formSubtitle) {
+          formSubtitle.textContent = 'Enter reservation details. Record will be stored in Exp3/bookings.json (Exp 2 baseline remains untouched).';
+        }
+        if (alterBanner) {
+          alterBanner.style.display = 'none';
+        }
+        if (submitBtn) {
+          submitBtn.style.background = 'linear-gradient(135deg, #10b981, #059669)';
+          submitBtn.innerHTML = '<span>➕ Create Reservation in Exp 3 bookings.json</span>';
+        }
+        if (extraBtnsRow) {
+          extraBtnsRow.style.display = 'none';
+        }
+
+        // Reset form inputs for fresh reservation
+        document.getElementById('name').value = '';
+        document.getElementById('phone').value = '';
+        const todayStr = getTodayDateString();
+        const dateInput = document.getElementById('date');
+        if (dateInput) {
+          dateInput.value = todayStr;
+          autoUpdateDayOfWeek(todayStr);
+        }
+        document.getElementById('name').classList.remove('is-valid', 'is-invalid');
+        document.getElementById('phone').classList.remove('is-valid', 'is-invalid');
+        document.getElementById('date').classList.remove('is-valid', 'is-invalid');
+        const nF = document.getElementById('name-feedback'); if (nF) nF.textContent = '';
+        const pF = document.getElementById('phone-feedback'); if (pF) pF.textContent = '';
+        const dF = document.getElementById('date-feedback'); if (dF) dF.textContent = '';
+
+        // Clear dynamic fields container
+        document.getElementById('dynamicFieldsContainer').innerHTML = '';
+        updateCustomPropsBadge();
+
+        state.activeReqId = null;
+        document.getElementById('active-booking-title').textContent = '🏛️ New Reservation Studio';
+        document.getElementById('active-booking-subtitle').textContent = 'Adjust hall dimensions, seating layout, and fill customer details above.';
+      } else {
+        // Alter mode
+        if (tabCreate) tabCreate.classList.remove('active', 'create-mode');
+        if (tabAlter) tabAlter.classList.add('active', 'alter-mode');
+        if (selectorContainer) selectorContainer.style.display = 'block';
+
+        if (formTitle) {
+          formTitle.innerHTML = '<span>✏️</span><span>Alter Reservation Studio</span>';
+        }
+        if (formSubtitle) {
+          formSubtitle.textContent = 'Select an Exp 2 reservation to alter. Alterations will be saved into Exp 3 bookings.json without modifying Exp 2.';
+        }
+        if (alterBanner) {
+          alterBanner.style.display = 'block';
+        }
+        if (submitBtn) {
+          submitBtn.style.background = 'linear-gradient(135deg, #d97706, #f59e0b)';
+          submitBtn.innerHTML = '<span>💾 Save Alterations to Exp 3 bookings.json</span>';
+        }
+        if (extraBtnsRow) {
+          extraBtnsRow.style.display = 'flex';
+        }
+
+        if (state.bookings && state.bookings.length > 0) {
+          const targetId = state.activeReqId || state.bookings[0].reqId;
+          const selectEl = document.getElementById('select-exp2-booking');
+          if (selectEl) selectEl.value = targetId;
+          onExp2BookingSelected(targetId);
+        }
+      }
+    }
+
+    // ====================================================
+    // DYNAMIC / CUSTOM PROPERTIES MANAGEMENT
+    // ====================================================
+
+    let removedCustomFields = [];
+
+    function createDynamicFieldRow(key, val) {
+      const div = document.createElement('div');
+      div.className = 'dynamic-field-item';
+      div.dataset.propKey = key;
+
+      const label = document.createElement('span');
+      label.className = 'dynamic-label';
+      label.title = key;
+      label.textContent = `${key}:`;
+
+      const input = document.createElement('input');
+      input.type = 'text';
+      input.name = key;
+      input.value = val !== undefined ? String(val) : '';
+      input.className = 'dynamic-input';
+      input.placeholder = `Value for ${key}`;
+
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = 'btn-remove-dynamic';
+      btn.title = `Remove ${key}`;
+      btn.textContent = '✕';
+      btn.addEventListener('click', () => removeDynamicField(key, div));
+
+      div.appendChild(label);
+      div.appendChild(input);
+      div.appendChild(btn);
+      return div;
+    }
+
+    function renderDynamicFields(customObj = {}) {
+      const container = document.getElementById('dynamicFieldsContainer');
+      if (!container) return;
+      container.innerHTML = '';
+      removedCustomFields = [];
+
+      Object.keys(customObj).forEach(key => {
+        container.appendChild(createDynamicFieldRow(key, customObj[key]));
+      });
+
+      updateCustomPropsBadge();
+    }
+
+    function updateCustomPropsBadge() {
+      const countBadge = document.getElementById('custom-props-count');
+      const container = document.getElementById('dynamicFieldsContainer');
+      if (countBadge && container) {
+        const count = container.querySelectorAll('.dynamic-field-item').length;
+        countBadge.textContent = `${count} custom field${count === 1 ? '' : 's'}`;
+      }
+    }
+
+    function addCustomPropertyInline() {
+      const nameInput = document.getElementById('new-prop-name');
+      const valInput = document.getElementById('new-prop-val');
+      if (!nameInput || !valInput) return;
+
+      const rawName = nameInput.value.trim();
+      const val = valInput.value.trim();
+
+      if (!rawName) {
+        alert('Please enter a custom property name (e.g. Catering, Address, Decoration).');
+        nameInput.focus();
+        return;
+      }
+
+      if (CORE_FIELDS.includes(rawName)) {
+        alert(`"${rawName}" is a core reservation field and cannot be added as a custom property.`);
+        return;
+      }
+
+      removedCustomFields = removedCustomFields.filter(k => k !== rawName);
+
+      const container = document.getElementById('dynamicFieldsContainer');
+      const existingRow = Array.from(container.querySelectorAll('.dynamic-field-item'))
+        .find(el => el.dataset.propKey === rawName);
+
+      if (existingRow) {
+        const existingInput = existingRow.querySelector('input.dynamic-input');
+        if (existingInput) {
+          existingInput.value = val;
+          existingInput.focus();
+        }
+      } else {
+        container.appendChild(createDynamicFieldRow(rawName, val));
+      }
+
+      nameInput.value = '';
+      valInput.value = '';
+      updateCustomPropsBadge();
+    }
+
+    function removeDynamicField(key, rowEl = null) {
+      const container = document.getElementById('dynamicFieldsContainer');
+      const row = rowEl || (container && Array.from(container.querySelectorAll('.dynamic-field-item'))
+        .find(el => el.dataset.propKey === key));
+      if (row) {
+        row.remove();
+        if (!removedCustomFields.includes(key)) {
+          removedCustomFields.push(key);
+        }
+        updateCustomPropsBadge();
+      }
+    }
+
+    function collectDynamicFieldsFromUI() {
+      const custom = {};
+      const inputs = document.querySelectorAll('#dynamicFieldsContainer input.dynamic-input');
+      inputs.forEach(input => {
+        const name = input.name;
+        if (name && !CORE_FIELDS.includes(name)) {
+          custom[name] = input.value.trim();
+        }
+      });
+      return custom;
+    }
+
+    // ====================================================
+    // ALTER SCHEMA FORM MANAGEMENT (REFERENCE PROJECT)
+    // ====================================================
+
+    function handleAlterActionChange(action) {
+      const row = document.getElementById('defaultValRow');
+      if (row) {
+        row.style.display = action === 'delete' ? 'none' : 'block';
+      }
+    }
+
+    async function handleAlterSchemaSubmit(event) {
+      event.preventDefault();
+      const alterTarget = document.getElementById('alterTarget').value;
+      const alterAction = document.getElementById('alterAction').value;
+      const columnName = document.getElementById('newColumnName').value.trim();
+      const defaultValue = document.getElementById('newColumnDefault').value.trim();
+
+      if (!columnName) {
+        alert('Please enter a column name.');
+        return;
+      }
+
+      if (CORE_FIELDS.includes(columnName)) {
+        alert(`"${columnName}" is a core reservation field and cannot be modified via Alter Schema.`);
+        return;
+      }
+
+      try {
+        const res = await fetch(`${BASE_URL}/api/schema/alter`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            alterTarget,
+            alterAction,
+            columnName,
+            defaultValue
+          })
+        });
+
+        const data = await res.json();
+        if (!res.ok || !data.success) {
+          throw new Error(data.error || 'Schema alteration failed.');
+        }
+
+        alert(`⚡ ${data.message}`);
+        document.getElementById('newColumnName').value = '';
+        document.getElementById('newColumnDefault').value = '';
+
+        // Reload data to reflect schema changes
+        await loadAllBookings();
+        if (state.activeReqId) {
+          onExp2BookingSelected(state.activeReqId);
+        }
+      } catch (err) {
+        alert(`Alter Schema Error: ${err.message}`);
+      }
+    }
+
+    // ====================================================
+    // EXP 2 INTEGRATION & RESERVATION SELECTION
+    // ====================================================
+
+    async function loadExp2Options() {
+      await loadAllBookings();
+    }
+
+    function onExp2BookingSelected(reqId) {
+      if (!reqId) return;
+      state.activeReqId = reqId;
+
+      const b = (state.bookings || []).find(x => x.reqId === reqId);
+      if (b) {
+        applyBooking(b);
+        const targetLabel = document.getElementById('alter-target-label');
+        if (targetLabel) targetLabel.textContent = `Modifying Registration: ${b.reqId} (${b.name})`;
+        const pill = document.getElementById('alter-status-pill');
+        if (pill) {
+          if (b.isCreatedInExp3) {
+            pill.className = 'reg-created-badge';
+            pill.textContent = '✨ Created in Exp 3 JSON';
+          } else if (b.isAltered) {
+            pill.className = 'reg-altered-badge';
+            pill.textContent = '⚡ Altered in Exp 3 JSON';
+          } else {
+            pill.className = 'reg-id-badge';
+            pill.textContent = '⚪ Exp 2 Original (Baseline)';
+          }
+        }
+        document.querySelectorAll('.reg-card').forEach(c => c.classList.remove('is-active-edit'));
+        const card = document.getElementById(`card-${reqId}`);
+        if (card) card.classList.add('is-active-edit');
+      }
+    }
+
+    function setFormMode(mode, booking = null) {
+      switchCrudMode(mode);
+      if (booking) {
+        state.activeReqId = booking.reqId;
+        const selectEl = document.getElementById('select-exp2-booking');
+        if (selectEl) selectEl.value = booking.reqId;
+        onExp2BookingSelected(booking.reqId);
+      }
+    }
+
+    function cancelAlterationMode() {
+      if (state.bookings && state.bookings.length > 0) {
+        onExp2BookingSelected(state.bookings[0].reqId);
+      }
+      const msg = document.getElementById('msg');
+      if (msg) {
+        msg.className = 'msg-banner';
+        msg.textContent = '';
+      }
+    }
+
+    // ====================================================
+    // BACKEND INTEGRATION: SUBMIT FORM (CREATE OR UPDATE)
+    // ====================================================
+
+    async function handleFormSubmit(event) {
+      event.preventDefault();
+      const msg = document.getElementById('msg');
+
+      const isCreateMode = state.currentMode === 'create';
+
+      if (!isCreateMode && !state.activeReqId) {
+        msg.className = 'msg-banner error';
+        msg.textContent = '❌ Please select a reservation to alter from the dropdown above, or click "Create New Reservation".';
+        return;
+      }
+
+      const nameVal = document.getElementById('name').value.trim();
+      const phoneVal = document.getElementById('phone').value.trim();
+      const dateVal = document.getElementById('date').value;
+      const todayStr = getTodayDateString();
+
+      // Enforce strict client-side validations
+      if (nameVal.length < 2) {
+        msg.className = 'msg-banner error';
+        msg.textContent = '❌ Customer Name must be at least 2 characters.';
+        document.getElementById('name').focus();
+        validateNameInput();
+        return;
+      }
+
+      if (!/^\d{10}$/.test(phoneVal)) {
+        msg.className = 'msg-banner error';
+        msg.textContent = '❌ Invalid Phone Number! It must be exactly 10 digits (e.g. 9876543210).';
+        document.getElementById('phone').focus();
+        validatePhoneInput();
+        return;
+      }
+
+      if (!dateVal || dateVal < todayStr) {
+        msg.className = 'msg-banner error';
+        msg.textContent = `❌ Invalid Event Date! Registration date cannot be in the past. Select today (${todayStr}) or future.`;
+        document.getElementById('date').focus();
+        validateDateInput(dateVal);
+        return;
+      }
+
+      const dynamicFields = collectDynamicFieldsFromUI();
+
+      const payload = {
+        name: nameVal,
+        phone: phoneVal,
+        date: dateVal,
+        day: document.getElementById('day').value,
+        hallWidth: state.width,
+        hallLength: state.depth,
+        tables: state.tableCount,
+        chairs: state.chairsPerTable,
+        shapeFilter: state.shapeFilter,
+        floorLevel: state.currentFloor === 1 ? 'Floor 1' : 'Floor 2',
+        tableStates: state.tables.map(t => ({ id: t.id, chairs: t.chairs, shape: t.shape, status: t.status })),
+        removedCustomFields: isCreateMode ? undefined : [...removedCustomFields],
+        ...dynamicFields
+      };
+
+      try {
+        let res, data;
+        if (isCreateMode) {
+          // CREATE via POST /api/book
+          res = await fetch(`${BASE_URL}/api/book`, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify(payload)
+          });
+          data = await res.json();
+          if (!res.ok || !data.success) {
+            throw new Error(data.error || 'Server rejected creation of reservation.');
+          }
+
+          msg.className = 'msg-banner success';
+          msg.style.display = 'block';
+          msg.innerHTML = `✅ <strong>New Reservation Created!</strong> Request ID: <code>${escapeHtml(data.booking.reqId)}</code> saved into <code>Exp3/bookings.json</code>. Capacity: <strong>${data.booking.totalChairs || (data.booking.tables * data.booking.chairs)} Total Seats</strong>.`;
+          msg.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+
+          state.activeReqId = data.booking.reqId;
+          removedCustomFields = [];
+          await loadAllBookings();
+          switchCrudMode('alter');
+          onExp2BookingSelected(data.booking.reqId);
+        } else {
+          // UPDATE / ALTER via PUT /update/:reqId
+          res = await fetch(`${BASE_URL}/update/${state.activeReqId}`, {
+            method: 'PUT',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify(payload)
+          });
+          data = await res.json();
+          if (!res.ok || !data.success) {
+            throw new Error(data.error || 'Server rejected alteration update.');
+          }
+
+          msg.className = 'msg-banner success';
+          msg.style.display = 'block';
+          msg.innerHTML = `✅ <strong>Reservation Updated!</strong> Request ID: <code>${escapeHtml(data.booking.reqId)}</code> saved into <code>Exp3/bookings.json</code> (Exp 2 remains untouched). Capacity: <strong>${data.booking.totalChairs || (data.booking.tables * data.booking.chairs)} Total Seats</strong>.`;
+          msg.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+
+          removedCustomFields = [];
+          await loadAllBookings();
+          onExp2BookingSelected(data.booking.reqId);
+        }
+      } catch (err) {
+        console.error('Submission error:', err);
+        msg.className = 'msg-banner error';
+        msg.style.display = 'block';
+        msg.textContent = `❌ Submission Error: ${err.message}.`;
+      }
+    }
+
+    // Apply booking to UI & Floor Plan
+    function applyBooking(b) {
+      if (!b) return;
+
+      if (b.name) document.getElementById('name').value = b.name;
+      if (b.phone) document.getElementById('phone').value = b.phone;
+      if (b.date) document.getElementById('date').value = b.date;
+      if (b.day) document.getElementById('day').value = b.day;
+
+      const width = b.hallWidth || parseInt(b.hallDimension) || 18;
+      const depth = b.hallLength || 20;
+      const tables = b.tables || 6;
+      const chairs = b.chairs || 4;
+
+      document.getElementById('hall-width').value = width;
+      document.getElementById('hall-depth').value = depth;
+      document.getElementById('table-count').value = tables;
+      document.getElementById('chairs-per-table').value = chairs;
+
+      state.width = width;
+      state.depth = depth;
+      state.tableCount = tables;
+      state.chairsPerTable = chairs;
+      state.activeReqId = b.reqId || null;
+
+      if (b.shapeFilter) {
+        state.shapeFilter = b.shapeFilter;
+        document.querySelectorAll('.shape-btn').forEach(btn => {
+          btn.classList.toggle('active', btn.textContent.toLowerCase().includes(b.shapeFilter));
+        });
+      }
+
+      if (b.tableStates && Array.isArray(b.tableStates) && b.tableStates.length === tables) {
+        state.tables = b.tableStates;
+      } else {
+        initState();
+      }
+
+      updateHallDimensions();
+      renderGrid();
+      updateMetrics();
+
+      // Populate dynamic custom fields
+      const customProps = {};
+      Object.keys(b).forEach(k => {
+        if (!CORE_FIELDS.includes(k) && k !== 'reqId' && k !== 'id') {
+          customProps[k] = b[k];
+        }
+      });
+      renderDynamicFields(customProps);
+
+      if (b.name && b.reqId) {
+        const tag = b.isCreatedInExp3 ? ' [Created in Exp 3]' : (b.isAltered ? ' [Altered in Exp 3]' : ' [Exp 2 Baseline]');
+        document.getElementById('active-booking-title').textContent = `🏛️ ${b.name}'s Floor Blueprint (${b.reqId})${tag}`;
+        document.getElementById('active-booking-subtitle').textContent = `Event Scheduled for ${b.day || ''}, ${b.date || ''} • Hall Area: ${width}m × ${depth}m • ${tables} Tables × ${chairs} Chairs = ${tables * chairs} Total Seats`;
+      }
+    }
+
+    // ====================================================
+    // BACKEND INTEGRATION: LOAD BOOKINGS (GET /api/bookings)
+    // ====================================================
+
+    async function loadAllBookings() {
+      const container = document.getElementById('recent-bookings-list');
+      const countBadge = document.getElementById('reg-count-badge');
+      const selectEl = document.getElementById('select-exp2-booking');
+      const schemaTarget = document.getElementById('alterTarget');
+
+      try {
+        const res = await fetch(`${BASE_URL}/api/bookings`);
+        if (!res.ok) throw new Error('Cannot fetch bookings');
+        const data = await res.json();
+        const list = data.bookings || [];
+        state.bookings = list;
+        state.exp2Bookings = list.filter(b => !b.isCreatedInExp3);
+
+        if (countBadge) {
+          const alteredCount = list.filter(b => b.isAltered).length;
+          const createdCount = list.filter(b => b.isCreatedInExp3).length;
+          countBadge.textContent = `${list.length} Records (${alteredCount} Altered, ${createdCount} Exp 3)`;
+        }
+
+        // Populate selector dropdown
+        if (selectEl) {
+          if (list.length === 0) {
+            selectEl.innerHTML = '<option value="">No reservations available</option>';
+          } else {
+            selectEl.innerHTML = list.map(b => {
+              let badge = '[Exp 2 Baseline]';
+              if (b.isCreatedInExp3) badge = '✨ [Created in Exp 3]';
+              else if (b.isAltered) badge = '⚡ [Altered in Exp 3]';
+              return `<option value="${escapeHtml(b.reqId)}">${escapeHtml(b.reqId)} • ${escapeHtml(b.name)} (${escapeHtml(b.day)}, ${escapeHtml(b.date)}) ${badge}</option>`;
+            }).join('');
+
+            if (state.activeReqId && list.some(x => x.reqId === state.activeReqId)) {
+              selectEl.value = state.activeReqId;
+            } else if (list.length > 0 && !state.activeReqId && state.currentMode !== 'create') {
+              state.activeReqId = list[0].reqId;
+              selectEl.value = list[0].reqId;
+              applyBooking(list[0]);
+            }
+          }
+        }
+
+        // Populate Alter Schema target dropdown
+        if (schemaTarget) {
+          const currentVal = schemaTarget.value;
+          schemaTarget.innerHTML = '<option value="all">All Reservations (Bulk Schema)</option>' +
+            list.map(b => `<option value="${escapeHtml(b.reqId)}">${escapeHtml(b.reqId)} • ${escapeHtml(b.name)}</option>`).join('');
+          if (currentVal && (currentVal === 'all' || list.some(x => x.reqId === currentVal))) {
+            schemaTarget.value = currentVal;
+          }
+        }
+
+        // Render Cards
+        if (container) {
+          if (list.length === 0) {
+            container.innerHTML = `<div style="font-size: 0.75rem; color: #64748b; padding: 0.75rem 0; text-align: center;">No reservations found.<br><span style="color:#fcd34d;">Create a new reservation or check Exp 2 baseline.</span></div>`;
+          } else {
+            renderBookingsCards(list.slice().reverse());
+          }
+        }
+      } catch (err) {
+        console.error('loadAllBookings error:', err);
+        if (container) {
+          container.innerHTML = `<div style="font-size: 0.75rem; color: #ef4444; padding: 0.5rem 0;">⚠️ Cannot connect to Express.js server at port 3001. Run "npm start" in Exp3 folder.</div>`;
+        }
+      }
+    }
+
+    function renderBookingsCards(list) {
+      const container = document.getElementById('recent-bookings-list');
+      if (!container) return;
+
+      container.innerHTML = list.map(b => {
+        const isEditing = state.activeReqId === b.reqId;
+
+        let statusBadge = '<span class="reg-id-badge" style="background: rgba(148, 163, 184, 0.15); color: #94a3b8;">⚪ Exp 2 Original</span>';
+        let deleteBtnText = '🔒 Baseline';
+        let isBaseline = true;
+
+        if (b.isCreatedInExp3) {
+          statusBadge = '<span class="reg-created-badge" title="Created directly in Exp 3">✨ Created in Exp 3</span>';
+          deleteBtnText = '🗑️ Delete';
+          isBaseline = false;
+        } else if (b.isAltered) {
+          statusBadge = '<span class="reg-altered-badge" title="Altered copy saved in Exp 3">⚡ Altered in Exp 3</span>';
+          deleteBtnText = '↩️ Revert to Exp 2';
+          isBaseline = false;
+        }
+
+        // Extract custom properties
+        const customProps = [];
+        Object.keys(b).forEach(k => {
+          if (!CORE_FIELDS.includes(k) && k !== 'reqId' && k !== 'id') {
+            customProps.push({ key: k, val: b[k] });
+          }
+        });
+
+        const totalCapacity = (b.tables || 0) * (b.chairs || 0);
+        const safeReqId = escapeHtml(b.reqId);
+
+        return `
+          <div class="reg-card ${isEditing ? 'is-active-edit' : ''}" id="card-${safeReqId}">
+            <div class="reg-card-top">
+              <div class="reg-card-name">
+                <span>👤</span>
+                <span>${escapeHtml(b.name || 'Event Reservation')}</span>
+              </div>
+              <div class="reg-card-badges">
+                ${statusBadge}
+                <span class="reg-id-badge">${safeReqId}</span>
+              </div>
+            </div>
+
+            <div class="reg-details-grid">
+              <div class="reg-detail-item">
+                <span>📞 Phone: </span><strong>${escapeHtml(b.phone || 'N/A')}</strong>
+              </div>
+              <div class="reg-detail-item">
+                <span>📅 Date: </span><strong>${escapeHtml(b.date || 'TBD')} (${escapeHtml(b.day || '')})</strong>
+              </div>
+              <div class="reg-detail-item">
+                <span>📐 Dim: </span><strong>${escapeHtml(b.hallDimension || (b.hallWidth + 'm × ' + b.hallLength + 'm'))}</strong>
+              </div>
+              <div class="reg-detail-item">
+                <span>🪑 Seating: </span><strong>${b.tables || 0} Tables × ${b.chairs || 0} Chairs = ${totalCapacity} Total Seats</strong>
+              </div>
+            </div>
+
+            ${customProps.length > 0 ? `
+              <div class="reg-custom-props-box">
+                <span style="color: #a5b4fc; font-weight: 600; font-size: 0.68rem; margin-right: 4px;">Dynamic Properties:</span>
+                ${customProps.map(cp => `<span class="custom-prop-pill"><strong>${escapeHtml(cp.key)}:</strong> ${escapeHtml(cp.val)}</span>`).join('')}
+              </div>
+            ` : ''}
+
+            <div class="reg-actions-row">
+              <button type="button" class="btn-reg-action btn-alter" onclick="startAlterMode('${safeReqId}')" title="Load into form to alter details">
+                <span>✏️</span> Alter / Edit
+              </button>
+              <button type="button" class="btn-reg-action btn-quick-5" onclick="openAlterModal('${safeReqId}')" title="Open 5-Point Alteration Studio">
+                <span>⚡</span> 5 Changes
+              </button>
+              <button type="button" class="btn-reg-action btn-view-blueprint" onclick="previewOnBlueprint('${safeReqId}')" title="Render floor plan on canvas">
+                <span>👁️</span> Blueprint
+              </button>
+              <button type="button" class="btn-reg-action btn-delete" ${isBaseline ? 'disabled style="opacity:0.45; cursor:not-allowed;" title="Untouched Exp 2 baseline records cannot be deleted"' : `onclick="deleteBookingPrompt('${safeReqId}')" title="Remove altered copy or delete Exp 3 reservation"`}>
+                <span>${deleteBtnText}</span>
+              </button>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    // Filter registrations by search term
+    function filterBookingsList(query) {
+      const q = (query || '').toLowerCase().trim();
+      if (!q) {
+        renderBookingsCards(state.bookings.slice().reverse());
+        return;
+      }
+      const filtered = state.bookings.filter(b =>
+        (b.name && b.name.toLowerCase().includes(q)) ||
+        (b.phone && b.phone.includes(q)) ||
+        (b.reqId && b.reqId.toLowerCase().includes(q)) ||
+        Object.keys(b).some(k => !CORE_FIELDS.includes(k) && String(b[k]).toLowerCase().includes(q))
+      );
+      renderBookingsCards(filtered.reverse());
+    }
+
+    // Preview booking layout on floor canvas without entering alter mode
+    function previewOnBlueprint(reqId) {
+      const b = (state.bookings || []).find(x => x.reqId === reqId);
+      if (b) {
+        applyBooking(b);
+        const msg = document.getElementById('msg');
+        if (msg) {
+          msg.className = 'msg-banner success';
+          msg.style.display = 'block';
+          msg.innerHTML = `Loaded floor blueprint for <strong>${escapeHtml(b.reqId)}</strong> (${escapeHtml(b.name)}).`;
+        }
+      }
+    }
+
+    // Start Alter Mode for a specific registration
+    function startAlterMode(reqId) {
+      switchCrudMode('alter');
+      const selectEl = document.getElementById('select-exp2-booking');
+      if (selectEl) selectEl.value = reqId;
+      onExp2BookingSelected(reqId);
+
+      // Scroll to form on small screens
+      const title = document.getElementById('form-card-title');
+      if (title) title.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+    }
+
+    // Delete booking for active record
+    function deleteCurrentRegistration() {
+      if (state.activeReqId) {
+        const b = (state.bookings || []).find(x => x.reqId === state.activeReqId);
+        deleteBookingPrompt(state.activeReqId, b ? b.name : '');
+      }
+    }
+
+    // Delete prompt & Express API call (DELETE /delete/:reqId)
+    async function deleteBookingPrompt(reqId, explicitName = '') {
+      const target = (state.bookings || []).find(b => b.reqId === reqId);
+      const name = explicitName || (target ? target.name : reqId);
+      const isAlteredExp2 = target && target.isAltered && !target.isCreatedInExp3;
+      const promptMsg = isAlteredExp2
+        ? `⚠️ Confirm Revert:\nRevert altered reservation ${reqId} for "${name}" back to original Exp 2 baseline?\n(Exp 3 altered copy and custom properties will be removed; Exp 2 original remains untouched).`
+        : `⚠️ Confirm Deletion:\nPermanently delete reservation ${reqId} for "${name}" from Exp 3 bookings.json?`;
+
+      const confirmed = window.confirm(promptMsg);
+      if (!confirmed) return;
+
+      try {
+        const res = await fetch(`${BASE_URL}/delete/${reqId}`, {
+          method: 'DELETE'
+        });
+
+        const data = await res.json();
+        if (!res.ok || !data.success) {
+          throw new Error(data.error || 'Failed to remove reservation.');
+        }
+
+        const msg = document.getElementById('msg');
+        if (msg) {
+          msg.className = 'msg-banner success';
+          msg.style.display = 'block';
+          msg.innerHTML = `🗑️ <strong>Action Completed!</strong> ${escapeHtml(data.message)}`;
+          msg.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+        }
+
+        await loadAllBookings();
+        if (state.bookings && state.bookings.length > 0) {
+          const nextTarget = state.bookings[0];
+          state.activeReqId = nextTarget.reqId;
+          const selectEl = document.getElementById('select-exp2-booking');
+          if (selectEl) selectEl.value = nextTarget.reqId;
+          onExp2BookingSelected(nextTarget.reqId);
+        } else {
+          state.activeReqId = null;
+        }
+      } catch (err) {
+        alert(`Error: ${err.message}`);
+      }
+    }
+
+    // ====================================================
+    // 5-POINT ALTERATION MODAL LOGIC
+    // ====================================================
+
+    function openAlterModal(reqId) {
+      const b = state.bookings.find(x => x.reqId === reqId) || state.exp2Bookings.find(x => x.reqId === reqId);
+      if (!b) return;
+
+      modalTargetBooking = JSON.parse(JSON.stringify(b));
+
+      document.getElementById('modal-title-text').textContent = `5-Point Alteration Studio: ${b.reqId} (${b.name})`;
+
+      // Current values display
+      document.getElementById('modal-curr-phone').textContent = b.phone || 'N/A';
+      document.getElementById('modal-curr-name').textContent = b.name || 'N/A';
+      document.getElementById('modal-curr-schedule').textContent = `${b.day || ''}, ${b.date || ''}`;
+      document.getElementById('modal-curr-dim').textContent = `${b.hallWidth || 18}m × ${b.hallLength || 20}m`;
+      document.getElementById('modal-curr-seating').textContent = `${b.tables || 6} Tables, ${b.chairs || 4} Chairs/T (${b.shapeFilter || 'mixed'})`;
+
+      // Input prefill
+      document.getElementById('modal-input-phone').value = b.phone || '';
+      document.getElementById('modal-input-name').value = b.name || '';
+      document.getElementById('modal-input-date').value = b.date || getTodayDateString();
+      document.getElementById('modal-input-day').value = b.day || 'Saturday';
+      document.getElementById('modal-input-width').value = b.hallWidth || 18;
+      document.getElementById('modal-input-length').value = b.hallLength || 20;
+      document.getElementById('modal-input-tables').value = b.tables || 6;
+      document.getElementById('modal-input-chairs').value = b.chairs || 4;
+
+      // Reset diff indicators
+      ['phone', 'name', 'schedule', 'dim', 'seating'].forEach(field => {
+        const ind = document.getElementById(`modal-diff-${field}`);
+        if (ind) {
+          ind.className = 'alter-diff-indicator';
+          ind.textContent = 'Unchanged';
+        }
+      });
+
+      // Render alteration history
+      const historyBox = document.getElementById('modal-alter-history');
+      if (b.alterationLog && Array.isArray(b.alterationLog) && b.alterationLog.length > 0) {
+        historyBox.innerHTML = b.alterationLog.map((log, idx) => `
+          <div class="log-entry">
+            <span class="log-time">[#${idx + 1} • ${new Date(log.timestamp).toLocaleTimeString()}]</span>
+            <span>${Array.isArray(log.changes) ? log.changes.join(' | ') : log.changes}</span>
+          </div>
+        `).join('');
+      } else {
+        historyBox.innerHTML = `<div style="color: #64748b;">No previous alterations logged for this record.</div>`;
+      }
+
+      document.getElementById('alter-modal').classList.add('open');
+    }
+
+    function openAlterModalForCurrent() {
+      if (state.activeReqId) {
+        openAlterModal(state.activeReqId);
+      }
+    }
+
+    function closeAlterModal() {
+      document.getElementById('alter-modal').classList.remove('open');
+      modalTargetBooking = null;
+    }
+
+    function onModalFieldChange(field) {
+      if (!modalTargetBooking) return;
+      const b = modalTargetBooking;
+      const ind = document.getElementById(`modal-diff-${field}`);
+      if (!ind) return;
+
+      let isChanged = false;
+
+      if (field === 'phone') {
+        const val = document.getElementById('modal-input-phone').value.trim();
+        isChanged = val !== b.phone;
+      } else if (field === 'name') {
+        const val = document.getElementById('modal-input-name').value.trim();
+        isChanged = val !== b.name;
+      } else if (field === 'schedule') {
+        const dateVal = document.getElementById('modal-input-date').value;
+        const dayVal = document.getElementById('modal-input-day').value;
+        isChanged = dateVal !== b.date || dayVal !== b.day;
+      } else if (field === 'dim') {
+        const w = parseFloat(document.getElementById('modal-input-width').value);
+        const l = parseFloat(document.getElementById('modal-input-length').value);
+        isChanged = w !== b.hallWidth || l !== b.hallLength;
+      } else if (field === 'seating') {
+        const t = parseInt(document.getElementById('modal-input-tables').value, 10);
+        const c = parseInt(document.getElementById('modal-input-chairs').value, 10);
+        isChanged = t !== b.tables || c !== b.chairs;
+      }
+
+      if (isChanged) {
+        ind.className = 'alter-diff-indicator changed';
+        ind.textContent = '✏️ Altered';
+      } else {
+        ind.className = 'alter-diff-indicator';
+        ind.textContent = 'Unchanged';
+      }
+    }
+
+    // Apply a Demo 5-Change Preset for immediate testing
+    function applyQuick5Preset() {
+      if (!modalTargetBooking) return;
+      const b = modalTargetBooking;
+
+      // 1. Phone number (New 10 digits)
+      const newPhone = '98' + Math.floor(10000000 + Math.random() * 90000000);
+      document.getElementById('modal-input-phone').value = newPhone;
+
+      // 2. Name
+      document.getElementById('modal-input-name').value = b.name.includes('(VIP Gala)') ? b.name : `${b.name} (VIP Gala)`;
+
+      // 3. Schedule (Next week from today, synced weekday)
+      const d = new Date();
+      d.setDate(d.getDate() + 7);
+      const nextDate = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+      const days = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
+      document.getElementById('modal-input-date').value = nextDate;
+      document.getElementById('modal-input-day').value = days[d.getDay()];
+
+      // 4. Hall dimensions
+      document.getElementById('modal-input-width').value = 26;
+      document.getElementById('modal-input-length').value = 32;
+
+      // 5. Seating plan
+      document.getElementById('modal-input-tables').value = 10;
+      document.getElementById('modal-input-chairs').value = 8;
+
+      ['phone', 'name', 'schedule', 'dim', 'seating'].forEach(f => onModalFieldChange(f));
+    }
+
+    // Submit 5-Point Alteration to Express.js (PATCH /alter/:reqId)
+    async function submit5PointAlterations() {
+      if (!modalTargetBooking) return;
+      const b = modalTargetBooking;
+
+      const phoneVal = document.getElementById('modal-input-phone').value.trim();
+      const nameVal = document.getElementById('modal-input-name').value.trim();
+      const dateVal = document.getElementById('modal-input-date').value;
+      const dayVal = document.getElementById('modal-input-day').value;
+      const widthVal = parseFloat(document.getElementById('modal-input-width').value);
+      const lengthVal = parseFloat(document.getElementById('modal-input-length').value);
+      const tablesVal = parseInt(document.getElementById('modal-input-tables').value, 10);
+      const chairsVal = parseInt(document.getElementById('modal-input-chairs').value, 10);
+
+      // Validate
+      if (!/^\d{10}$/.test(phoneVal)) {
+        alert('Validation Error: Phone must be exactly 10 digits (Change 1).');
+        return;
+      }
+      if (!nameVal || nameVal.length < 2) {
+        alert('Validation Error: Customer Name must be at least 2 characters (Change 2).');
+        return;
+      }
+      if (!dateVal) {
+        alert('Validation Error: Date is required (Change 3).');
+        return;
+      }
+
+      const alterPayload = {
+        phone: phoneVal,
+        name: nameVal,
+        date: dateVal,
+        day: dayVal,
+        hallWidth: widthVal,
+        hallLength: lengthVal,
+        tables: tablesVal,
+        chairs: chairsVal
+      };
+
+      try {
+        const res = await fetch(`${BASE_URL}/alter/${b.reqId}`, {
+          method: 'PATCH',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(alterPayload)
+        });
+
+        const data = await res.json();
+        if (!res.ok || !data.success) {
+          throw new Error(data.error || 'Server error altering registration.');
+        }
+
+        closeAlterModal();
+
+        const msg = document.getElementById('msg');
+        msg.className = 'msg-banner success';
+        msg.innerHTML = `⚡ <strong>Alteration Saved to Exp 3!</strong> ${b.reqId} was modified with ${data.changesCount || '5'} changes and saved into <code>Exp3/bookings.json</code> (Exp 2 untouched):<br>` +
+          `<small>${(data.changesMade || []).join('<br>')}</small>`;
+
+        // Apply updated booking to canvas
+        applyBooking(data.booking);
+
+        await loadExp2Options();
+        await loadAllBookings();
+      } catch (err) {
+        alert(`Alteration failed: ${err.message}`);
+      }
+    }
+
+    // ====================================================
+    // SERVER CONNECTION & STARTUP INITIALIZATION
+    // ====================================================
+
+    async function syncWithBackend() {
+      const statusBadge = document.getElementById('server-status-badge');
+      const statusText = document.getElementById('server-status-text');
+
+      try {
+        const res = await fetch(`${BASE_URL}/api/status`);
+        if (res.ok) {
+          const data = await res.json();
+          if (statusBadge) {
+            statusBadge.style.borderColor = 'rgba(16, 185, 129, 0.4)';
+            statusBadge.style.color = '#34d399';
+            const dot = statusBadge.querySelector('.server-dot');
+            if (dot) dot.style.background = '#10b981';
+          }
+          if (statusText) statusText.textContent = `🟢 Express: Port ${data.port || 3001} (Exp 2 JSON)`;
+        }
+      } catch (err) {
+        if (statusBadge) {
+          statusBadge.style.borderColor = 'rgba(239, 68, 68, 0.4)';
+          statusBadge.style.color = '#f87171';
+          const dot = statusBadge.querySelector('.server-dot');
+          if (dot) dot.style.background = '#ef4444';
+        }
+        if (statusText) statusText.textContent = '🔴 Express Offline (Run "npm start")';
+      }
+
+      await loadExp2Options();
+      await loadAllBookings();
+
+      // Load latest altered booking if available, or first Exp 2 booking
+      try {
+        const latestRes = await fetch(`${BASE_URL}/latest`);
+        if (latestRes.ok) {
+          const latestData = await latestRes.json();
+          if (latestData && latestData.booking) {
+            applyBooking(latestData.booking);
+            onExp2BookingSelected(latestData.booking.reqId);
+          } else if (state.exp2Bookings.length > 0) {
+            applyBooking(state.exp2Bookings[0]);
+            onExp2BookingSelected(state.exp2Bookings[0].reqId);
+          } else {
+            initState();
+            updateHallDimensions();
+            renderGrid();
+            updateMetrics();
+          }
+        }
+      } catch (e) {
+        if (state.exp2Bookings.length > 0) {
+          applyBooking(state.exp2Bookings[0]);
+          onExp2BookingSelected(state.exp2Bookings[0].reqId);
+        } else {
+          initState();
+          updateHallDimensions();
+          renderGrid();
+          updateMetrics();
+        }
+      }
+    }
+
+    // Startup initialization
+    window.addEventListener('DOMContentLoaded', () => {
+      const todayStr = getTodayDateString();
+      const dateInput = document.getElementById('date');
+      if (dateInput) {
+        dateInput.min = todayStr;
+        dateInput.value = todayStr;
+        autoUpdateDayOfWeek(todayStr);
+      }
+      syncWithBackend();
+    });
+
+    // Immediate fallback execution
+    initState();
+    updateHallDimensions();
+    renderGrid();
+    updateMetrics();
+  </script>
+</body>
+
+</html>

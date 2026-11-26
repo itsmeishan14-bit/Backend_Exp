@@ -1,0 +1,42 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Experiment 4: Customer Management System (State & Props)</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <!-- React Mount Point -->
+  <div id="react-root">
+    <div style="padding: 40px; text-align: center; color: #64748b; font-family: sans-serif;">
+      <h2>Loading Customer Management System...</h2>
+      <p>Initializing React State & Props application.</p>
+    </div>
+  </div>
+
+  <!-- React 18 & Babel Scripts (Local Vendor with CDN Fallback) -->
+  <script src="vendor/react.min.js"></script>
+  <script src="vendor/react-dom.min.js"></script>
+  <script src="vendor/babel.min.js"></script>
+  <script>
+    if (!window.React) {
+      document.write('<script src="https://unpkg.com/react@18/umd/react.production.min.js"><\/script>');
+    }
+  </script>
+  <script>
+    if (!window.ReactDOM) {
+      document.write('<script src="https://unpkg.com/react-dom@18/umd/react-dom.production.min.js"><\/script>');
+    }
+  </script>
+  <script>
+    if (!window.Babel) {
+      document.write('<script src="https://unpkg.com/@babel/standalone/babel.min.js"><\/script>');
+    }
+  </script>
+
+  <!-- Separate React JS File implementing State and Props (Requirement 1) -->
+  <script type="text/babel" src="CustomerUpdate.jsx"></script>
+</body>
+</html>
+

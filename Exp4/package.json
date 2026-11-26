@@ -1,0 +1,25 @@
+{
+  "name": "customer-management-system-exp4",
+  "version": "1.0.0",
+  "description": "Experiment 4 - Customer Management System with React, Express, and Full CRUD",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js",
+    "dev": "node server.js",
+    "demo": "node demo_exp4.js"
+  },
+  "keywords": [
+    "react",
+    "express",
+    "crud",
+    "customer-management",
+    "experiment4"
+  ],
+  "author": "",
+  "license": "ISC",
+  "dependencies": {
+    "cors": "^2.8.5",
+    "express": "^4.18.2"
+  }
+}
+

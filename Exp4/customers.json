@@ -1,0 +1,123 @@
+[
+  {
+    "id": "CUST001",
+    "customerId": "CUST001",
+    "name": "Ishan Timalsina",
+    "customerName": "Ishan Timalsina",
+    "username": "Ishan Timalsina",
+    "phone": "9841000001",
+    "hallLength": 50,
+    "hallWidth": 30,
+    "hallDimension": "30m × 50m",
+    "tableCount": 10,
+    "tables": 10,
+    "chairsPerTable": 4,
+    "chairs": 4,
+    "totalChairs": 40,
+    "totals": {
+      "chairsPerTable": 4,
+      "tables": 10,
+      "totalChairs": 40
+    },
+    "updateCount": 1,
+    "createdAt": "2026-11-19T16:50:05.627Z",
+    "updatedAt": "2026-11-19T18:07:46.450Z",
+    "floorLevel": "Floor 1"
+  },
+  {
+    "id": "CUST002",
+    "customerId": "CUST002",
+    "name": "Diya",
+    "customerName": "Diya",
+    "username": "Diya",
+    "phone": "9841000002",
+    "hallLength": 75,
+    "hallWidth": 45,
+    "hallDimension": "45m × 75m",
+    "tableCount": 18,
+    "tables": 18,
+    "chairsPerTable": 6,
+    "chairs": 6,
+    "totalChairs": 108,
+    "totals": {
+      "chairsPerTable": 6,
+      "tables": 18,
+      "totalChairs": 108
+    },
+    "updateCount": 3,
+    "createdAt": "2026-11-19T16:50:05.629Z",
+    "updatedAt": "2026-11-19T16:50:05.645Z"
+  },
+  {
+    "id": "CUST003",
+    "customerId": "CUST003",
+    "name": "Rohan",
+    "customerName": "Rohan",
+    "username": "Rohan",
+    "phone": "9841000003",
+    "hallLength": 45,
+    "hallWidth": 25,
+    "hallDimension": "25m × 45m",
+    "tableCount": 8,
+    "tables": 8,
+    "chairsPerTable": 6,
+    "chairs": 6,
+    "totalChairs": 48,
+    "totals": {
+      "chairsPerTable": 6,
+      "tables": 8,
+      "totalChairs": 48
+    },
+    "updateCount": 0,
+    "createdAt": "2026-11-19T16:50:05.630Z",
+    "updatedAt": "2026-11-19T16:50:05.630Z"
+  },
+  {
+    "id": "CUST004",
+    "customerId": "CUST004",
+    "name": "Sneha",
+    "customerName": "Sneha",
+    "username": "Sneha",
+    "phone": "9841000004",
+    "hallLength": 70,
+    "hallWidth": 40,
+    "hallDimension": "40m × 70m",
+    "tableCount": 15,
+    "tables": 15,
+    "chairsPerTable": 4,
+    "chairs": 4,
+    "totalChairs": 60,
+    "totals": {
+      "chairsPerTable": 4,
+      "tables": 15,
+      "totalChairs": 60
+    },
+    "updateCount": 0,
+    "createdAt": "2026-11-19T16:50:05.631Z",
+    "updatedAt": "2026-11-19T16:50:05.631Z"
+  },
+  {
+    "id": "CUST005",
+    "customerId": "CUST005",
+    "name": "Vikram",
+    "customerName": "Vikram",
+    "username": "Vikram",
+    "phone": "9841000005",
+    "hallLength": 55,
+    "hallWidth": 28,
+    "hallDimension": "28m × 55m",
+    "tableCount": 9,
+    "tables": 9,
+    "chairsPerTable": 5,
+    "chairs": 5,
+    "totalChairs": 45,
+    "totals": {
+      "chairsPerTable": 5,
+      "tables": 9,
+      "totalChairs": 45
+    },
+    "updateCount": 0,
+    "createdAt": "2026-11-19T16:50:05.633Z",
+    "updatedAt": "2026-11-19T16:50:05.633Z"
+  }
+]
