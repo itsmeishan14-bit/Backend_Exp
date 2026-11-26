@@ -1985,8 +1985,8 @@ tr:hover td { background: #f8fafc !important; }
 
 /* Registration Cards in Management List */
 .reg-card {
-  background: rgba(15, 23, 42, 0.7);
-  border: 1px solid var(--border-color);
+  background: #ffffff;
+  border: 1px solid #cbd5e1;
   border-radius: var(--radius-md);
   padding: 0.85rem;
   margin-bottom: 0.75rem;
@@ -1996,15 +1996,15 @@ tr:hover td { background: #f8fafc !important; }
 }
 
 .reg-card:hover {
-  border-color: rgba(99, 102, 241, 0.4);
-  background: rgba(19, 29, 49, 0.95);
+  border-color: #6366f1;
+  background: #f8fafc;
   transform: translateY(-1px);
 }
 
 .reg-card.is-active-edit {
   border-color: #f59e0b;
   box-shadow: 0 0 14px rgba(245, 158, 11, 0.25);
-  background: rgba(30, 27, 22, 0.85);
+  background: #fffbeb;
 }
 
 .reg-card-top {
@@ -2017,7 +2017,7 @@ tr:hover td { background: #f8fafc !important; }
 .reg-card-name {
   font-size: 0.9rem;
   font-weight: 700;
-  color: var(--text-primary);
+  color: #0f172a;
   display: flex;
   align-items: center;
   gap: 0.4rem;
@@ -2030,9 +2030,9 @@ tr:hover td { background: #f8fafc !important; }
 }
 
 .reg-id-badge {
-  background: rgba(37, 99, 235, 0.2);
-  border: 1px solid rgba(37, 99, 235, 0.35);
-  color: #93c5fd;
+  background: #eff6ff;
+  border: 1px solid #93c5fd;
+  color: #1d4ed8;
   font-family: monospace;
   font-size: 0.72rem;
   font-weight: 700;
@@ -2041,9 +2041,9 @@ tr:hover td { background: #f8fafc !important; }
 }
 
 .reg-altered-badge {
-  background: rgba(245, 158, 11, 0.2);
-  border: 1px solid rgba(245, 158, 11, 0.35);
-  color: #fcd34d;
+  background: #fef3c7;
+  border: 1px solid #f59e0b;
+  color: #92400e;
   font-size: 0.65rem;
   font-weight: 700;
   padding: 2px 6px;
@@ -2058,15 +2058,16 @@ tr:hover td { background: #f8fafc !important; }
   grid-template-columns: repeat(2, 1fr);
   gap: 0.35rem 0.6rem;
   font-size: 0.75rem;
-  color: var(--text-secondary);
+  color: #475569;
   margin-bottom: 0.65rem;
-  background: rgba(0, 0, 0, 0.2);
+  background: #f8fafc;
+  border: 1px solid #e2e8f0;
   padding: 0.45rem 0.6rem;
   border-radius: 6px;
 }
 
 .reg-detail-item strong {
-  color: #cbd5e1;
+  color: #0f172a;
 }
 
 .reg-actions-row {
@@ -2092,9 +2093,9 @@ tr:hover td { background: #f8fafc !important; }
 }
 
 .btn-alter {
-  background: rgba(245, 158, 11, 0.18);
-  border: 1px solid rgba(245, 158, 11, 0.4);
-  color: #fde68a;
+  background: #fffbeb;
+  border: 1px solid #f59e0b;
+  color: #92400e;
 }
 .btn-alter:hover {
   background: #f59e0b;
@@ -2102,29 +2103,29 @@ tr:hover td { background: #f8fafc !important; }
 }
 
 .btn-quick-5 {
-  background: rgba(139, 92, 246, 0.18);
-  border: 1px solid rgba(139, 92, 246, 0.4);
-  color: #ddd6fe;
+  background: #f5f3ff;
+  border: 1px solid #c4b5fd;
+  color: #6d28d9;
 }
 .btn-quick-5:hover {
-  background: #8b5cf6;
+  background: #7c3aed;
   color: #ffffff;
 }
 
 .btn-delete {
-  background: rgba(239, 68, 68, 0.15);
-  border: 1px solid rgba(239, 68, 68, 0.35);
-  color: #fca5a5;
+  background: #fef2f2;
+  border: 1px solid #fca5a5;
+  color: #b91c1c;
 }
 .btn-delete:hover {
-  background: #ef4444;
+  background: #dc2626;
   color: #ffffff;
 }
 
 .btn-view-blueprint {
-  background: rgba(37, 99, 235, 0.15);
-  border: 1px solid rgba(37, 99, 235, 0.3);
-  color: #bfdbfe;
+  background: #eff6ff;
+  border: 1px solid #93c5fd;
+  color: #1d4ed8;
 }
 .btn-view-blueprint:hover {
   background: #2563eb;
@@ -2327,9 +2328,9 @@ tr:hover td { background: #f8fafc !important; }
 
 /* EXP 3 ALTER STUDIO STYLING */
 .preset-chip {
-  background: rgba(245, 158, 11, 0.12);
-  border: 1px solid rgba(245, 158, 11, 0.3);
-  color: #fbbf24;
+  background: #fffbeb;
+  border: 1px solid #f59e0b;
+  color: #92400e;
   border-radius: 4px;
   padding: 2px 7px;
   font-size: 0.68rem;
@@ -2338,15 +2339,15 @@ tr:hover td { background: #f8fafc !important; }
   transition: all 0.15s ease;
 }
 .preset-chip:hover {
-  background: rgba(245, 158, 11, 0.25);
-  border-color: rgba(245, 158, 11, 0.6);
+  background: #fef3c7;
+  border-color: #d97706;
   transform: translateY(-1px);
 }
 
 .custom-field-badge {
-  background: rgba(16, 185, 129, 0.15);
-  border: 1px solid rgba(16, 185, 129, 0.4);
-  color: #6ee7b7;
+  background: #ecfdf5;
+  border: 1px solid #6ee7b7;
+  color: #047857;
   padding: 2px 6px;
   border-radius: 4px;
   font-size: 0.68rem;
@@ -2359,20 +2360,20 @@ tr:hover td { background: #f8fafc !important; }
 .custom-field-badge .btn-drop-field {
   background: transparent;
   border: none;
-  color: #fca5a5;
+  color: #b91c1c;
   cursor: pointer;
   font-size: 0.72rem;
   padding: 0 2px;
   line-height: 1;
 }
 .custom-field-badge .btn-drop-field:hover {
-  color: #ef4444;
+  color: #991b1b;
 }
 
 .btn-overall-delete {
-  background: rgba(239, 68, 68, 0.15);
-  border: 1px solid rgba(239, 68, 68, 0.4);
-  color: #fca5a5;
+  background: #fef2f2;
+  border: 1px solid #fca5a5;
+  color: #b91c1c;
   border-radius: 6px;
   padding: 2px 8px;
   font-size: 0.68rem;
@@ -2381,8 +2382,8 @@ tr:hover td { background: #f8fafc !important; }
   transition: all 0.2s ease;
 }
 .btn-overall-delete:hover {
-  background: rgba(239, 68, 68, 0.35);
-  border-color: rgba(239, 68, 68, 0.6);
+  background: #dc2626;
+  border-color: #b91c1c;
   color: #ffffff;
 }
 
@@ -2458,8 +2459,8 @@ tr:hover td { background: #f8fafc !important; }
 .reg-custom-props-box {
   margin-top: 0.45rem;
   padding: 0.4rem 0.6rem;
-  background: rgba(99, 102, 241, 0.08);
-  border: 1px solid rgba(99, 102, 241, 0.22);
+  background: #eef2ff;
+  border: 1px solid #c7d2fe;
   border-radius: var(--radius-sm);
   font-size: 0.72rem;
 }
@@ -2468,12 +2469,12 @@ tr:hover td { background: #f8fafc !important; }
   display: inline-flex;
   align-items: center;
   gap: 3px;
-  background: rgba(255, 255, 255, 0.06);
-  border: 1px solid rgba(255, 255, 255, 0.1);
+  background: #ffffff;
+  border: 1px solid #cbd5e1;
   padding: 1px 6px;
   border-radius: 4px;
   margin: 2px 4px 2px 0;
-  color: #e2e8f0;
+  color: #1e293b;
 }
 
 .crud-tab-btn.active.create-mode {
