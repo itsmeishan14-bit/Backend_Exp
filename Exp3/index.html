@@ -1937,7 +1937,7 @@
         // Render Cards
         if (container) {
           if (list.length === 0) {
-            container.innerHTML = `<div style="font-size: 0.75rem; color: #64748b; padding: 0.75rem 0; text-align: center;">No reservations found.<br><span style="color:#fcd34d;">Create a new reservation or check Exp 2 baseline.</span></div>`;
+            container.innerHTML = `<div style="font-size: 0.75rem; color: #475569; padding: 0.75rem 0; text-align: center;">No reservations found.<br><span style="color:#b45309; font-weight:600;">Create a new reservation or check Exp 2 baseline.</span></div>`;
           } else {
             renderBookingsCards(list.slice().reverse());
           }
@@ -1957,7 +1957,7 @@
       container.innerHTML = list.map(b => {
         const isEditing = state.activeReqId === b.reqId;
 
-        let statusBadge = '<span class="reg-id-badge" style="background: rgba(148, 163, 184, 0.15); color: #94a3b8;">⚪ Exp 2 Original</span>';
+        let statusBadge = '<span class="reg-id-badge" style="background: #f1f5f9; border-color: #cbd5e1; color: #475569;">⚪ Exp 2 Original</span>';
         let deleteBtnText = '🔒 Baseline';
         let isBaseline = true;
 
@@ -2012,7 +2012,7 @@
 
             ${customProps.length > 0 ? `
               <div class="reg-custom-props-box">
-                <span style="color: #a5b4fc; font-weight: 600; font-size: 0.68rem; margin-right: 4px;">Dynamic Properties:</span>
+                <span style="color: #4338ca; font-weight: 600; font-size: 0.68rem; margin-right: 4px;">Dynamic Properties:</span>
                 ${customProps.map(cp => `<span class="custom-prop-pill"><strong>${escapeHtml(cp.key)}:</strong> ${escapeHtml(cp.val)}</span>`).join('')}
               </div>
             ` : ''}
