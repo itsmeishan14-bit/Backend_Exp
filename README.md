@@ -32,7 +32,7 @@ Backend_Exp/
 - **Run:**
   ```bash
   cd Exp2
-  npm start
+  npm starts
   # Open http://localhost:3000
   ```
 
