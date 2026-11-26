@@ -1874,7 +1874,7 @@
       if (b.name && b.reqId) {
         const tag = b.isCreatedInExp3 ? ' [Created in Exp 3]' : (b.isAltered ? ' [Altered in Exp 3]' : ' [Exp 2 Baseline]');
         document.getElementById('active-booking-title').textContent = `🏛️ ${b.name}'s Floor Blueprint (${b.reqId})${tag}`;
-        document.getElementById('active-booking-subtitle').textContent = `Event Scheduled for ${b.day || ''}, ${b.date || ''} • Hall Area: ${width}m × ${depth}m • ${tables} Tables × ${chairs} Chairs = ${tables * chairs} Total Seats`;
+        document.getElementById('active-booking-subtitle').textContent = `Event Scheduled for ${b.day || ''}, ${b.date || ''} • Hall Area: ${width * depth} m² (${width}m × ${depth}m) • ${tables} Tables × ${chairs} Chairs = ${tables * chairs} Total Seats`;
       }
     }
 
