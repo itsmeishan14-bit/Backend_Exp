@@ -404,10 +404,10 @@ input:focus, select:focus, textarea:focus {
 .chair-backrest { background: #334155 !important; }
 
 /* Canvas footer */
-.canvas-footer {
+.canvas-footer, #live-dimensions-summary {
   background: #f8fafc !important;
   border-top: 1px solid #e2e8f0 !important;
-  color: #64748b !important;
+  color: #475569 !important;
 }
 .instruction-tag {
   background: #f1f5f9 !important;
