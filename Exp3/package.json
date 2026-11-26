@@ -14,7 +14,7 @@
     "crud",
     "alter"
   ],
-  "author": "",
+  "author": "Ishan Timalsina",
   "license": "ISC",
   "dependencies": {
     "cors": "^2.8.6",

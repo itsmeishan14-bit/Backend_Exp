@@ -7,7 +7,11 @@
     "start": "node server.js",
     "dev": "node server.js"
   },
-  "keywords": ["dining", "hall", "reservation"],
-  "author": "",
+  "keywords": [
+    "dining",
+    "hall",
+    "reservation"
+  ],
+  "author": "Ishan Timalsina",
   "license": "ISC"
 }
